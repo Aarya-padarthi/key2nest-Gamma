@@ -1,3 +1,13 @@
+# One URL per page: the .html form permanently redirects to the extensionless URL.
+# ("!" is required because the .html file exists.) Managed by KAGE.
+/accessibility.html    /accessibility    301!
+/careers.html    /careers    301!
+/licensing-disclaimer.html    /licensing-disclaimer    301!
+/privacy.html    /privacy    301!
+/team.html    /team    301!
+/terms.html    /terms    301!
+/index.html    /    301!
+
 # Key2Nest digital business cards — clean per-person URLs under /team/.
 # 200 rewrites keep the pretty URL in the address bar while serving the
 # card page from /cards/<slug>/. Card pages use absolute /cards/ asset
