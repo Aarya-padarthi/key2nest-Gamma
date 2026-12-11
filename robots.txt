@@ -5,4 +5,4 @@ User-agent: *
 Allow: /
 Disallow: /assets/home_hero.mp4
 
-Sitemap: https://key2nesthomeloans.com/sitemap.xml
+Sitemap: https://www.key2nesthomeloans.com/sitemap.xml
