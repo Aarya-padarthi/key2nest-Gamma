@@ -489,6 +489,11 @@
 
   };
 
+  // Everything below this line (calculators, Turnstile, the two inquiry forms) exists only on the
+  // homepage. On pages without the calculator (team, careers, legal) stop here quietly: before this
+  // guard the next line threw "Cannot read properties of null (reading 'min')" on those pages.
+  if (!P.priceR) return;
+
   syncPair(P.price, P.priceR, () => { pDownLock = 'pct'; pCalc(); });
   P.downD.addEventListener('input', () => { pDownLock = 'dollar'; pCalc(); });
   P.downD.addEventListener('blur', () => { pDownLock = 'dollar'; pCalc(); });
