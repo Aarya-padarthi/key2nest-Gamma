@@ -8,8 +8,9 @@
    pulls its excerpt and attribution from the `excerpt` field; the drawer
    shows `full` plus the Key2Nest `response` (owner reply) and date.
 
-   When the Google review count changes: update the number in each page's
-   `.google-stats-meta` block (homepage + careers). Cards cycle in the array
+   When the Google review count changes: update the number AND its "as of"
+   month in each page's `.google-stats-meta` block (homepage + careers).
+   Never show a count without the month it was read from Google. Cards cycle in the array
    order, so Prev/Next inside the drawer walks through them left-to-right.
    ========================================================================= */
 
@@ -24,7 +25,7 @@
       name: 'Manju H',
       badge: null,
       initial: 'M',
-      date: '3 days ago',
+      date: null,
       full: "I had an excellent experience working with Key2Nest Home Loans LLC. The entire team was professional, knowledgeable, and highly responsive throughout the process. They patiently answered all my questions, explained every step clearly, and made sure I was comfortable with the decisions being made. Their dedication and customer-focused approach made the loan process smooth and stress-free. Thank you.",
       response: "Thank you, Manju, for your kind words! We're so glad our team's guidance and clear communication helped you feel comfortable with each decision. We appreciate you trusting Key2Nest Home Loans and taking the time to share your experience. It was a pleasure working with you, and we're always here whenever you need us!",
     },
@@ -33,7 +34,7 @@
       name: 'Naveen',
       badge: null,
       initial: 'N',
-      date: '6 days ago',
+      date: null,
       full: "We had an excellent experience working with Sai Vivek at Key2Nest Home Loans LLC. He was extremely patient, professional, and knowledgeable throughout the entire mortgage loan process. No matter how many questions we had, Vivek always took the time to explain everything clearly and made sure we felt comfortable and confident at every step.\n\nHis experience, dedication, and attention to detail truly stood out. He genuinely cared about understanding our needs and helping us make the best possible decisions. He was always responsive, transparent, and readily available whenever we needed guidance or had questions.\n\nWe truly appreciate Vivek's support and the excellent service provided by Key2Nest Home Loans LLC. If you are looking for a reliable, honest, and trustworthy mortgage loan officer, we highly recommend Sai Vivek and Key2Nest Home Loans LLC.\n\nWorking with Vivek made our entire mortgage experience smooth, seamless, and stress-free. Thank you for making the journey such a wonderful experience!",
       response: "Thank you so much, Naveen, for your thoughtful review and for trusting me and Key2Nest Home Loans with your mortgage journey. I'm glad I could answer your questions and help you feel comfortable and confident throughout the process. It was a pleasure working with you.",
     },
@@ -42,7 +43,7 @@
       name: 'Shravan Kumar Amjala',
       badge: 'Local Guide',
       initial: 'S',
-      date: '2 days ago',
+      date: null,
       full: "I recently refinanced my home with Key2Nest Home Loans, and the entire experience was excellent! The process was smooth, quick, and hassle-free from start to finish. The team was very professional, knowledgeable, and always available to answer my questions.\n\nThey kept me informed every step of the way and made sure everything went smoothly through closing. I really appreciate their transparency, dedication, and excellent customer service.\n\nI highly recommend Key2Nest Home Loans to anyone looking to refinance or purchase a home. Thank you for making the refinancing process so easy and stress-free!",
       response: "Thank you, Shravan, for your thoughtful review and for trusting Key2Nest Home Loans with your refinance! We're happy to hear that you felt informed and supported throughout the process. Your recognition of our team's transparency and dedication means a lot to us.",
     },
@@ -51,7 +52,7 @@
       name: 'Anik Das',
       badge: null,
       initial: 'A',
-      date: '1 week ago',
+      date: null,
       full: "I had a great experience working with Key2Nest Home Loans for my home purchase. The team was very responsive, professional, and easy to work with throughout the entire loan process. They communicated clearly, answered all my questions, and took the time to explain everything in detail. The loan process was also very quick and smooth, which made the whole experience much less stressful. I would highly recommend Key2Nest Home Loans to anyone looking to finance a home.",
       response: "Thank you, Anik, for your kind words and recommendation! We're glad our team could make the home loan process clear and smooth. We appreciate you choosing Key2Nest Home Loans and wish you all the best in your new home!",
     },
@@ -60,7 +61,7 @@
       name: 'Amrth Ganapathy',
       badge: null,
       initial: 'A',
-      date: '1 week ago',
+      date: null,
       full: "Recommend mortgage lenders. Worked with Rj twice and both has been exceptional experience. Quick connect with reasonable solutions.",
       response: "Thank you, Amrth, for recommending Key2Nest Home Loans and for sharing your experience working with RJ. We're glad both of your experiences were exceptional and that our team could provide helpful, prompt service. We truly appreciate your trust and support!",
     },
@@ -69,7 +70,7 @@
       name: 'Amruth Reddy',
       badge: 'Local Guide',
       initial: 'A',
-      date: '1 week ago',
+      date: null,
       full: "I have used key2nest for my refinance and they are very good and help you to understand every line item and walk you through all possible options and make your finance/refinance process seem less. Love to recommend their services for anyone interested.",
       response: null, // this review has no owner reply on Google — drawer skips the block
     },
@@ -113,7 +114,9 @@
 
     initialEl.textContent = t.initial;
     nameEl.textContent = t.name;
-    dateEl.textContent = t.date;
+    // A date is shown only when it is an absolute one (month and year). Relative dates go stale.
+    dateEl.textContent = t.date || '';
+    dateEl.hidden = !t.date;
     quoteEl.innerHTML = renderParagraphs(t.full);
 
     if (t.badge) {
