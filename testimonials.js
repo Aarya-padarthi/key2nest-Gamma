@@ -1,8 +1,7 @@
 /* =========================================================================
    Key2Nest — Testimonials data + expand-drawer behavior.
-   Loaded by both /index.html (editorial featured+grid layout) and
-   /careers.html (6-equal grid). One source of truth; both pages' drawers
-   open from the same six reviews.
+   Loaded by /index.html (featured + three-card teaser) and /reviews.html
+   (the full wall, rendered from this list). One source of truth.
 
    To add a review: append an entry to TESTIMONIALS below. The on-page card
    pulls its excerpt and attribution from the `excerpt` field; the drawer
@@ -21,6 +20,7 @@
   const TESTIMONIALS = [
     {
       id: 'manju-h',
+      excerpt: "The entire team was professional, knowledgeable, and highly responsive throughout the process. They explained every step clearly and made sure I was comfortable with the decisions being made.",
       name: 'Manju H',
       badge: null,
       initial: 'M',
@@ -30,6 +30,7 @@
     },
     {
       id: 'naveen',
+      excerpt: "Working with Vivek made our entire mortgage experience smooth, seamless, and stress-free.",
       name: 'Naveen',
       badge: null,
       initial: 'N',
@@ -39,6 +40,7 @@
     },
     {
       id: 'shravan',
+      excerpt: "The process was smooth, quick, and hassle-free from start to finish. They kept me informed every step of the way and made sure everything went smoothly through closing.",
       name: 'Shravan Kumar Amjala',
       badge: 'Local Guide',
       initial: 'S',
@@ -48,6 +50,7 @@
     },
     {
       id: 'anik-das',
+      excerpt: "The team was very responsive, professional, and easy to work with throughout the entire loan process. The loan process was quick and smooth, which made the whole experience much less stressful.",
       name: 'Anik Das',
       badge: null,
       initial: 'A',
@@ -57,6 +60,7 @@
     },
     {
       id: 'amrth-ganapathy',
+      excerpt: "Worked with RJ twice and both has been exceptional experience. Quick connect with reasonable solutions.",
       name: 'Amrth Ganapathy',
       badge: null,
       initial: 'A',
@@ -66,6 +70,7 @@
     },
     {
       id: 'amruth-reddy',
+      excerpt: "They help you to understand every line item and walk you through all possible options. Love to recommend their services for anyone interested.",
       name: 'Amruth Reddy',
       badge: 'Local Guide',
       initial: 'A',
@@ -74,6 +79,49 @@
       response: null, // this review has no owner reply on Google — drawer skips the block
     },
   ];
+
+  /* -------------------- Reviews page wall --------------------
+     /reviews builds one card per entry above (except the featured one, which
+     has its own large card). Add a review to TESTIMONIALS and it appears on
+     the Reviews page automatically. `excerpt` is the short text on the card;
+     leave it out and the first ~220 characters of `full` are used. */
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+  const shorten = (text) => {
+    const flat = String(text).replace(/\s+/g, ' ').trim();
+    if (flat.length <= 230) return flat;
+    const cut = flat.slice(0, 220);
+    return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '') + '…';
+  };
+  const wall = document.querySelector('[data-reviews-wall]');
+  if (wall) {
+    const skip = wall.getAttribute('data-reviews-skip');
+    const invite = wall.querySelector('.reviews-invite');
+    wall.querySelectorAll('.testimonial-card').forEach((c) => c.remove());
+    TESTIMONIALS.filter((t) => t.id !== skip).forEach((t) => {
+      const card = document.createElement('article');
+      card.className = 'testimonial-card';
+      card.setAttribute('data-testimonial-id', t.id);
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-haspopup', 'dialog');
+      card.setAttribute('aria-label', 'Read the full review from ' + t.name);
+      card.innerHTML =
+        '<span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>' +
+        '<blockquote class="testimonial-quote font-display">' + esc(t.excerpt || shorten(t.full)) + '</blockquote>' +
+        '<div class="testimonial-attribution">' +
+          '<span class="testimonial-initial font-display" aria-hidden="true">' + esc(t.initial || t.name.charAt(0)) + '</span>' +
+          '<div class="testimonial-identity">' +
+            '<p class="testimonial-name">' + esc(t.name) +
+              (t.badge ? ' <span class="google-local-guide">· ' + esc(t.badge) + '</span>' : '') + '</p>' +
+            '<p class="testimonial-meta"><span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span> ' +
+            '<span class="google-badge">via Google</span></p>' +
+          '</div>' +
+        '</div>';
+      wall.insertBefore(card, invite);
+    });
+  }
 
   /* -------------------- Drawer -------------------- */
 

@@ -82,7 +82,7 @@
     });
   });
 
-  /* ------------------- Nav dropdown (Team parent → Founders / Team) -------------------
+  /* ------------------- Nav dropdowns (How it works, Company) -------------------
      Desktop mouse: hover-open with a small close delay so cursor can travel
      from the trigger into the panel without it vanishing. Click on the
      trigger still navigates to /team (the parent is a real link).

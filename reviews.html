@@ -49,7 +49,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=rev71" />
+  <link rel="stylesheet" href="styles.css?v=rev72" />
   <link rel="stylesheet" href="/assets/tailwind-a.css?v=bd1f521d" />
 </head>
 <body class="bg-navy text-cream font-sans antialiased">
@@ -71,20 +71,29 @@
 
       <nav aria-label="Primary" class="hidden lg:flex items-center gap-8 text-[12.5px] tracking-wider-2 uppercase text-cream/75">
         <a href="/#programs" class="nav-link">Programs</a>
+        <a href="/#states" class="nav-link">Licenses</a>
         <a href="/#calculator" class="nav-link">Calculators</a>
-        <a href="/#process" class="nav-link">Process</a>
+        <div class="nav-item nav-item-dropdown">
+          <a href="/#process" class="nav-link nav-link-dropdown" aria-haspopup="true" aria-expanded="false" data-dropdown-trigger>
+            How it works
+            <svg class="nav-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
+          <ul class="nav-dropdown-panel" role="menu" data-dropdown-panel>
+            <li role="none"><a href="/#process" class="nav-dropdown-link" role="menuitem">Our process</a></li>
+            <li role="none"><a href="/#faq" class="nav-dropdown-link" role="menuitem">FAQ</a></li>
+          </ul>
+        </div>
         <div class="nav-item nav-item-dropdown">
           <a href="/team" class="nav-link nav-link-dropdown" aria-haspopup="true" aria-expanded="false" data-dropdown-trigger>
-            Team
+            Company
             <svg class="nav-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </a>
           <ul class="nav-dropdown-panel" role="menu" data-dropdown-panel>
             <li role="none"><a href="/#founders" class="nav-dropdown-link" role="menuitem">Founders</a></li>
             <li role="none"><a href="/team" class="nav-dropdown-link" role="menuitem">Team</a></li>
+            <li role="none"><a href="/careers" class="nav-dropdown-link" role="menuitem">Careers</a></li>
           </ul>
         </div>
-        <a href="/#faq" class="nav-link">FAQ</a>
-        <a href="/careers" class="nav-link">Careers</a>
         <a href="/reviews" class="nav-link" aria-current="page">Reviews</a>
         <a href="/#contact" class="nav-link">Contact</a>
       </nav>
@@ -118,20 +127,29 @@
     <div id="mobile-nav" class="mobile-nav" hidden>
       <nav aria-label="Mobile" class="flex flex-col gap-1 px-5 py-6 text-cream/85">
         <a href="/#programs" class="mobile-link">Programs</a>
+        <a href="/#states" class="mobile-link">Licenses</a>
         <a href="/#calculator" class="mobile-link">Calculators</a>
-        <a href="/#process" class="mobile-link">Process</a>
+        <div class="mobile-group">
+          <button type="button" class="mobile-link mobile-group-toggle" aria-expanded="false" aria-controls="mobile-how-sub" data-mobile-dropdown-trigger>
+            How it works
+            <svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="mobile-how-sub" class="mobile-subnav" hidden>
+            <a href="/#process" class="mobile-sublink">Our process</a>
+            <a href="/#faq" class="mobile-sublink">FAQ</a>
+          </div>
+        </div>
         <div class="mobile-group">
           <button type="button" class="mobile-link mobile-group-toggle" aria-expanded="false" aria-controls="mobile-team-sub" data-mobile-dropdown-trigger>
-            Team
+            Company
             <svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div id="mobile-team-sub" class="mobile-subnav" hidden>
             <a href="/#founders" class="mobile-sublink">Founders</a>
             <a href="/team" class="mobile-sublink">Team</a>
+            <a href="/careers" class="mobile-sublink">Careers</a>
           </div>
         </div>
-        <a href="/#faq" class="mobile-link">FAQ</a>
-        <a href="/careers" class="mobile-link">Careers</a>
         <a href="/reviews" class="mobile-link" aria-current="page">Reviews</a>
         <a href="/#contact" class="mobile-link">Contact</a>
       </nav>
@@ -172,8 +190,9 @@
     </section>
 
     <!-- REVIEWS WALL — cards open the shared drawer (testimonials.js) with the
-         full review and Key2Nest's reply. To add a review: add it to
-         TESTIMONIALS in testimonials.js, then add a card below. -->
+         full review and Key2Nest's reply. The cards are built from
+         TESTIMONIALS in testimonials.js — add a review there and it
+         appears here. The static cards below are the no-script fallback. -->
     <section id="reviews" class="section section-tinted" aria-labelledby="reviews-h">
       <div class="mx-auto max-w-site px-5 md:px-8">
         <h2 class="google-stats-sr-only" id="reviews-h">Client reviews</h2>
@@ -204,9 +223,9 @@
           </div>
         </article>
 
-        <div class="testimonials-grid reviews-wall mt-6 md:mt-8">
+        <div class="testimonials-grid reviews-wall mt-6 md:mt-8" data-reviews-wall data-reviews-skip="naveen">
 
-          <article class="testimonial-card" data-testimonial-id="manju-h" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Manju H" data-reveal>
+          <article class="testimonial-card" data-testimonial-id="manju-h" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Manju H">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">The entire team was professional, knowledgeable, and highly responsive throughout the process. They explained every step clearly and made sure I was comfortable with the decisions being made.</blockquote>
             <div class="testimonial-attribution">
@@ -221,7 +240,7 @@
             </div>
           </article>
 
-          <article class="testimonial-card" data-testimonial-id="shravan" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Shravan Kumar Amjala" data-reveal>
+          <article class="testimonial-card" data-testimonial-id="shravan" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Shravan Kumar Amjala">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">The process was smooth, quick, and hassle-free from start to finish. They kept me informed every step of the way and made sure everything went smoothly through closing.</blockquote>
             <div class="testimonial-attribution">
@@ -236,7 +255,7 @@
             </div>
           </article>
 
-          <article class="testimonial-card" data-testimonial-id="anik-das" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Anik Das" data-reveal>
+          <article class="testimonial-card" data-testimonial-id="anik-das" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Anik Das">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">The team was very responsive, professional, and easy to work with throughout the entire loan process. The loan process was quick and smooth, which made the whole experience much less stressful.</blockquote>
             <div class="testimonial-attribution">
@@ -251,7 +270,7 @@
             </div>
           </article>
 
-          <article class="testimonial-card" data-testimonial-id="amrth-ganapathy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Amrth Ganapathy" data-reveal>
+          <article class="testimonial-card" data-testimonial-id="amrth-ganapathy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Amrth Ganapathy">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">Worked with RJ twice and both has been exceptional experience. Quick connect with reasonable solutions.</blockquote>
             <div class="testimonial-attribution">
@@ -266,7 +285,7 @@
             </div>
           </article>
 
-          <article class="testimonial-card" data-testimonial-id="amruth-reddy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Amruth Reddy" data-reveal>
+          <article class="testimonial-card" data-testimonial-id="amruth-reddy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Amruth Reddy">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">They help you to understand every line item and walk you through all possible options. Love to recommend their services for anyone interested.</blockquote>
             <div class="testimonial-attribution">
@@ -379,6 +398,7 @@
           <p class="footer-h">Explore</p>
           <ul class="footer-links">
             <li><a href="/#programs">Loan Programs</a></li>
+            <li><a href="/#states">Licensed States</a></li>
             <li><a href="/#calculator">Calculators</a></li>
             <li><a href="/#process">Process</a></li>
             <li><a href="/team">Team</a></li>
@@ -435,8 +455,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script src="licensed-states.js?v=rev71" defer></script>
-  <script src="main.js?v=rev71" defer></script>
-  <script src="testimonials.js?v=rev71" defer></script>
+  <script src="licensed-states.js?v=rev72" defer></script>
+  <script src="main.js?v=rev72" defer></script>
+  <script src="testimonials.js?v=rev72" defer></script>
 </body>
 </html>

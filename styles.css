@@ -6028,11 +6028,21 @@ html[data-theme="light"] .reviews-summary-stars { color: #A8740B; }
 html[data-theme="light"] .reviews-invite { border-color: rgba(139, 96, 10, 0.45); }
 .reviews-wall { margin-top: clamp(20px, 2.4vw, 32px); }
 
-/* Eight menu items: tighten the spacing on narrow desktops so the
-   "Inquire now" button never gets pushed off the edge. */
-@media (min-width: 1024px) and (max-width: 1239px) {
-  .site-nav nav[aria-label="Primary"] { gap: 18px; letter-spacing: 0.1em; }
+/* Narrow desktops: tighten the menu so "Inquire now" stays on screen. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .site-nav nav[aria-label="Primary"] { gap: 14px; letter-spacing: 0.08em; }
 }
+/* Dropdown triggers keep label + chevron on one line. */
+.site-nav .nav-link-dropdown { white-space: nowrap; flex-shrink: 0; }
+.site-nav .nav-link-dropdown .nav-chev { flex-shrink: 0; }
+.mobile-nav .mobile-group-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  white-space: nowrap;
+  text-align: left;
+}
+.mobile-nav .mobile-group-toggle .nav-chev { flex-shrink: 0; }
 @media (min-width: 1024px) and (max-width: 1099px) {
-  .site-nav nav[aria-label="Primary"] { gap: 12px; letter-spacing: 0.06em; }
+  .site-nav nav[aria-label="Primary"] { gap: 10px; letter-spacing: 0.05em; }
 }
