@@ -78,6 +78,46 @@
       full: "I have used key2nest for my refinance and they are very good and help you to understand every line item and walk you through all possible options and make your finance/refinance process seem less. Love to recommend their services for anyone interested.",
       response: null, // this review has no owner reply on Google — drawer skips the block
     },
+    {
+      id: 'hemanth-mk',
+      excerpt: "We were able to close on time without any issues. The team was extremely helpful, responsive, and supportive throughout the entire mortgage process.",
+      name: 'Hemanth MK',
+      badge: null,
+      initial: 'H',
+      date: '',
+      full: "We had a great experience working with KEY2NEST HOME LOANS LLC! The team was extremely helpful, responsive, and supportive throughout the entire mortgage process. They patiently answered all our questions, kept us informed, and made sure everything went smoothly. Most importantly, we were able to close on time without any issues. We really appreciate their hard work and dedication. Thank you for making the entire process so easy and stress-free. Highly recommend!",
+      response: "Thank you for your valuable feedback! Happy to help.",
+    },
+    {
+      id: 'karthik-urubman',
+      excerpt: "They took the time to answer all my questions, explain the options clearly, and worked hard to secure the best deal available for me at the time.",
+      name: 'Karthik Urubman',
+      badge: null,
+      initial: 'K',
+      date: '',
+      full: "I had a great experience working with this team on my recent mortgage refinance. They were extremely helpful, patient, and professional throughout the entire process. They took the time to answer all my questions, explain the options clearly, and make everything as smooth and stress-free as possible.\n\nMost importantly, they worked hard to secure the best deal available for me at the time. I truly appreciate their transparency, responsiveness, and dedication to getting things done right.\n\nI highly recommend them to anyone looking to refinance or purchase a home!",
+      response: "Thank you, Karthik, for choosing Key2Nest Home Loans and sharing your experience. We're glad our team could walk you through your options, answer your questions, and help make your refinance smooth and stress-free. We truly appreciate your trust and recommendation!",
+    },
+    {
+      id: 'anit-kumar-nayak',
+      excerpt: "The entire mortgage process was smooth, transparent, and stress-free. Their responsiveness, dedication, and customer service truly stood out.",
+      name: 'Anit Kumar Nayak',
+      badge: "Local Guide",
+      initial: 'A',
+      date: '',
+      full: "I had a great experience working with Key2Nest Home Loan LLC! The entire mortgage process was smooth, transparent, and stress-free. The team was professional, knowledgeable, and extremely helpful throughout every step.\n\nThey took the time to explain everything clearly, answered all my questions promptly, and ensured the loan process moved forward efficiently. Their responsiveness, dedication, and customer service truly stood out.\n\nI highly recommend Key2Nest Home Loan LLC to anyone looking for a reliable and trustworthy mortgage lender. Thank you for making the home financing experience so easy and hassle-free!",
+      response: "Thank you, Anit, for your thoughtful review and recommendation. We're delighted to hear that your mortgage experience felt smooth, transparent, and stress-free. Your kind words about our team mean a lot, and we truly appreciate you choosing Key2Nest Home Loans. Wishing you all the best!",
+    },
+    {
+      id: 'srinivas-reddy',
+      excerpt: "They explained every step clearly, promptly addressed all my questions, and made the loan process smooth and stress-free.",
+      name: 'Srinivas Reddy',
+      badge: null,
+      initial: 'S',
+      date: '',
+      full: "I had a wonderful experience working with the lending team. They were extremely professional, knowledgeable, and supportive throughout the entire process. They explained every step clearly, promptly addressed all my questions, and made the loan process smooth and stress-free. Their responsiveness, transparency, and commitment to customer satisfaction were truly appreciated. I highly recommend their services to anyone looking for a reliable and trustworthy lender.",
+      response: "Thank you, Srinivas, for your kind words and for trusting the Key2Nest team. We're glad our team could make each step clear, answer your questions, and help the process feel smooth and stress-free. We truly appreciate your recommendation and wish you all the best!",
+    },
   ];
 
   /* -------------------- Reviews page wall --------------------
