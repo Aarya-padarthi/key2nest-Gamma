@@ -72,7 +72,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=rev70" />
+  <link rel="stylesheet" href="styles.css?v=rev72" />
   <link rel="stylesheet" href="/assets/tailwind-a.css?v=bd1f521d" />
 </head>
 <body class="bg-navy text-cream font-sans antialiased">
@@ -94,20 +94,30 @@
 
       <nav aria-label="Primary" class="hidden lg:flex items-center gap-8 text-[12.5px] tracking-wider-2 uppercase text-cream/75">
         <a href="/#programs" class="nav-link">Programs</a>
+        <a href="/#states" class="nav-link">Licenses</a>
         <a href="/#calculator" class="nav-link">Calculators</a>
-        <a href="/#process" class="nav-link">Process</a>
         <div class="nav-item nav-item-dropdown">
-          <a href="/team" class="nav-link nav-link-dropdown" aria-haspopup="true" aria-expanded="false" aria-current="page" data-dropdown-trigger>
-            Team
+          <a href="/#process" class="nav-link nav-link-dropdown" aria-haspopup="true" aria-expanded="false" data-dropdown-trigger>
+            How it works
+            <svg class="nav-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
+          <ul class="nav-dropdown-panel" role="menu" data-dropdown-panel>
+            <li role="none"><a href="/#process" class="nav-dropdown-link" role="menuitem">Our process</a></li>
+            <li role="none"><a href="/#faq" class="nav-dropdown-link" role="menuitem">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="nav-item nav-item-dropdown">
+          <a href="/team" class="nav-link nav-link-dropdown" aria-haspopup="true" aria-expanded="false" data-dropdown-trigger>
+            Company
             <svg class="nav-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </a>
           <ul class="nav-dropdown-panel" role="menu" data-dropdown-panel>
             <li role="none"><a href="/#founders" class="nav-dropdown-link" role="menuitem">Founders</a></li>
             <li role="none"><a href="/team" class="nav-dropdown-link" role="menuitem" aria-current="page">Team</a></li>
+            <li role="none"><a href="/careers" class="nav-dropdown-link" role="menuitem">Careers</a></li>
           </ul>
         </div>
-        <a href="/#faq" class="nav-link">FAQ</a>
-        <a href="/careers" class="nav-link">Careers</a>
+        <a href="/#testimonials" class="nav-link">Reviews</a>
         <a href="/#contact" class="nav-link">Contact</a>
       </nav>
 
@@ -140,20 +150,30 @@
     <div id="mobile-nav" class="mobile-nav" hidden>
       <nav aria-label="Mobile" class="flex flex-col gap-1 px-5 py-6 text-cream/85">
         <a href="/#programs" class="mobile-link">Programs</a>
+        <a href="/#states" class="mobile-link">Licenses</a>
         <a href="/#calculator" class="mobile-link">Calculators</a>
-        <a href="/#process" class="mobile-link">Process</a>
+        <div class="mobile-group">
+          <button type="button" class="mobile-link mobile-group-toggle" aria-expanded="false" aria-controls="mobile-how-sub" data-mobile-dropdown-trigger>
+            How it works
+            <svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="mobile-how-sub" class="mobile-subnav" hidden>
+            <a href="/#process" class="mobile-sublink">Our process</a>
+            <a href="/#faq" class="mobile-sublink">FAQ</a>
+          </div>
+        </div>
         <div class="mobile-group">
           <button type="button" class="mobile-link mobile-group-toggle" aria-expanded="false" aria-controls="mobile-team-sub" data-mobile-dropdown-trigger>
-            Team
+            Company
             <svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div id="mobile-team-sub" class="mobile-subnav" hidden>
             <a href="/#founders" class="mobile-sublink">Founders</a>
             <a href="/team" class="mobile-sublink" aria-current="page">Team</a>
+            <a href="/careers" class="mobile-sublink">Careers</a>
           </div>
         </div>
-        <a href="/#faq" class="mobile-link">FAQ</a>
-        <a href="/careers" class="mobile-link">Careers</a>
+        <a href="/#testimonials" class="mobile-link">Reviews</a>
         <a href="/#contact" class="mobile-link">Contact</a>
       </nav>
     </div>
@@ -250,11 +270,13 @@
           <p class="footer-h">Explore</p>
           <ul class="footer-links">
             <li><a href="/#programs">Loan Programs</a></li>
+            <li><a href="/#states">Licensed States</a></li>
             <li><a href="/#calculator">Calculators</a></li>
             <li><a href="/#process">Process</a></li>
             <li><a href="/team">Team</a></li>
             <li><a href="/#faq">FAQ</a></li>
             <li><a href="/careers">Careers</a></li>
+            <li><a href="/reviews">Reviews</a></li>
             <li><a href="/#contact">Contact</a></li>
           </ul>
         </div>
@@ -294,9 +316,9 @@
       </div>
 
       <div class="footer-bottom">
-        <p class="footer-copy">© <span id="footer-year">2026</span> Key2Nest Home Loans LLC. All rights reserved. Licensed in States AR, AZ, CO, CT, FL, GA, IN, KS, NJ, OK, SC, TN and TX.</p>
+        <p class="footer-copy">© <span id="footer-year">2026</span> Key2Nest Home Loans LLC. All rights reserved. Licensed in States <span data-k2n-states="abbr">AL, AR, AZ, CA, CO, CT, FL, GA, IL, IN, KS, NJ, OK, SC, TN and TX</span>.</p>
         <p class="footer-disclosure">
-          Key2Nest Home Loans LLC is a licensed mortgage broker, licensed in AR, AZ, CO, CT, FL, GA, IN, KS, NJ, OK, SC, TN and TX. NMLS <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2819804" target="_blank" rel="noopener" class="link-brass">#2819804</a>. <strong>This is not a commitment to lend.</strong> All loan programs subject to credit approval, property qualification, and applicable state and federal regulations. Rates shown are for illustrative purposes only and are not guaranteed. Actual rates and terms may vary based on individual creditworthiness, market conditions, and lender overlays. Equal Housing Lender.
+          Key2Nest Home Loans LLC is a licensed mortgage broker, licensed in <span data-k2n-states="abbr">AL, AR, AZ, CA, CO, CT, FL, GA, IL, IN, KS, NJ, OK, SC, TN and TX</span>. NMLS <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2819804" target="_blank" rel="noopener" class="link-brass">#2819804</a>. <strong>This is not a commitment to lend.</strong> All loan programs subject to credit approval, property qualification, and applicable state and federal regulations. Rates shown are for illustrative purposes only and are not guaranteed. Actual rates and terms may vary based on individual creditworthiness, market conditions, and lender overlays. Equal Housing Lender.
         </p>
         <p class="footer-texas-disclosure">TEXAS RESIDENTS: CONSUMERS WISHING TO FILE A COMPLAINT AGAINST A MORTGAGE COMPANY OR RESIDENTIAL MORTGAGE LOAN ORIGINATOR LICENSED IN TEXAS SHOULD SEND A COMPLETED COMPLAINT FORM TO THE DEPARTMENT OF SAVINGS AND MORTGAGE LENDING (SML): 2601 N. LAMAR BLVD., SUITE 201, AUSTIN, TEXAS 78705; TEL: 1-877-276-5550. INFORMATION AND FORMS ARE AVAILABLE ON SML'S WEBSITE: SML.TEXAS.GOV.</p>
       </div>
@@ -307,7 +329,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 
   <!-- Nav / theme toggle / dropdown handlers from the main bundle. -->
-  <script src="main.js?v=rev70" defer></script>
+  <script src="main.js?v=rev72" defer></script>
 
   <!-- =============================================================
        TEAM DIRECTORY DATA + DRAWER BEHAVIOR
@@ -604,5 +626,6 @@
       if (y) y.textContent = new Date().getFullYear();
     })();
   </script>
+  <script src="licensed-states.js?v=rev72" defer></script>
 </body>
 </html>

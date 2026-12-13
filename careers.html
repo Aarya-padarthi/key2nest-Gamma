@@ -39,7 +39,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=rev70" />
+  <link rel="stylesheet" href="styles.css?v=rev72" />
 
   <!-- Cloudflare Turnstile — same bootstrap pattern as index.html so the
        async loader's onload callback always exists. -->
@@ -194,20 +194,30 @@
 
       <nav aria-label="Primary" class="hidden lg:flex items-center gap-8 text-[12.5px] tracking-wider-2 uppercase text-cream/75">
         <a href="/#programs" class="nav-link">Programs</a>
+        <a href="/#states" class="nav-link">Licenses</a>
         <a href="/#calculator" class="nav-link">Calculators</a>
-        <a href="/#process" class="nav-link">Process</a>
+        <div class="nav-item nav-item-dropdown">
+          <a href="/#process" class="nav-link nav-link-dropdown" aria-haspopup="true" aria-expanded="false" data-dropdown-trigger>
+            How it works
+            <svg class="nav-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
+          <ul class="nav-dropdown-panel" role="menu" data-dropdown-panel>
+            <li role="none"><a href="/#process" class="nav-dropdown-link" role="menuitem">Our process</a></li>
+            <li role="none"><a href="/#faq" class="nav-dropdown-link" role="menuitem">FAQ</a></li>
+          </ul>
+        </div>
         <div class="nav-item nav-item-dropdown">
           <a href="/team" class="nav-link nav-link-dropdown" aria-haspopup="true" aria-expanded="false" data-dropdown-trigger>
-            Team
+            Company
             <svg class="nav-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </a>
           <ul class="nav-dropdown-panel" role="menu" data-dropdown-panel>
             <li role="none"><a href="/#founders" class="nav-dropdown-link" role="menuitem">Founders</a></li>
             <li role="none"><a href="/team" class="nav-dropdown-link" role="menuitem">Team</a></li>
+            <li role="none"><a href="/careers" class="nav-dropdown-link" role="menuitem" aria-current="page">Careers</a></li>
           </ul>
         </div>
-        <a href="/#faq" class="nav-link">FAQ</a>
-        <a href="/careers" class="nav-link" aria-current="page">Careers</a>
+        <a href="/#testimonials" class="nav-link">Reviews</a>
         <a href="/#contact" class="nav-link">Contact</a>
       </nav>
 
@@ -240,20 +250,30 @@
     <div id="mobile-nav" class="mobile-nav" hidden>
       <nav aria-label="Mobile" class="flex flex-col gap-1 px-5 py-6 text-cream/85">
         <a href="/#programs" class="mobile-link">Programs</a>
+        <a href="/#states" class="mobile-link">Licenses</a>
         <a href="/#calculator" class="mobile-link">Calculators</a>
-        <a href="/#process" class="mobile-link">Process</a>
+        <div class="mobile-group">
+          <button type="button" class="mobile-link mobile-group-toggle" aria-expanded="false" aria-controls="mobile-how-sub" data-mobile-dropdown-trigger>
+            How it works
+            <svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div id="mobile-how-sub" class="mobile-subnav" hidden>
+            <a href="/#process" class="mobile-sublink">Our process</a>
+            <a href="/#faq" class="mobile-sublink">FAQ</a>
+          </div>
+        </div>
         <div class="mobile-group">
           <button type="button" class="mobile-link mobile-group-toggle" aria-expanded="false" aria-controls="mobile-team-sub" data-mobile-dropdown-trigger>
-            Team
+            Company
             <svg class="nav-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div id="mobile-team-sub" class="mobile-subnav" hidden>
             <a href="/#founders" class="mobile-sublink">Founders</a>
             <a href="/team" class="mobile-sublink">Team</a>
+            <a href="/careers" class="mobile-sublink" aria-current="page">Careers</a>
           </div>
         </div>
-        <a href="/#faq" class="mobile-link">FAQ</a>
-        <a href="/careers" class="mobile-link" aria-current="page">Careers</a>
+        <a href="/#testimonials" class="mobile-link">Reviews</a>
         <a href="/#contact" class="mobile-link">Contact</a>
       </nav>
     </div>
@@ -264,10 +284,10 @@
       <a href="/" class="legal-back">← Back to Key2Nest</a>
       <p class="eyebrow" style="display:inline-flex">Careers</p>
       <h1 class="legal-h1 font-display">Build your career where borrowers come first.</h1>
-      <p class="careers-lede">Key2Nest Home Loans is a founder-led mortgage company growing across thirteen states. We're looking for loan originators who believe every borrower deserves a real person — not a script, not a call center.</p>
+      <p class="careers-lede">Key2Nest Home Loans is a founder-led mortgage company growing across <span data-k2n-states="count-word">sixteen</span> states. We're looking for loan originators who believe every borrower deserves a real person — not a script, not a call center.</p>
       <p class="careers-meta">
         <span>Remote-friendly</span>
-        <span>Licensed in AR, AZ, CO, CT, FL, GA, IN, KS, NJ, OK, SC, TN and TX</span>
+        <span>Licensed in <span data-k2n-states="abbr">AL, AR, AZ, CA, CO, CT, FL, GA, IL, IN, KS, NJ, OK, SC, TN and TX</span></span>
       </p>
 
       <!-- Quick-interest form + recruiter card — low-commitment entry point -->
@@ -360,7 +380,7 @@
         <p class="careers-life-lede">A founder-led team with access to 20+ lenders and one shared standard: every borrower gets a real person who sees their file from first conversation to closing. You'd work alongside the team below.</p>
 
         <!-- Stats row — two numeric proof points plus one durable qualitative
-             signal. "20+" self-scales as the lender list grows, "13 states"
+             signal. "20+" self-scales as the lender list grows, "16 states"
              changes a few times a year and gets updated with each license,
              and "Founder-led" never needs updating — it also reframes small
              team size as a feature (hands-on leadership) rather than a
@@ -371,7 +391,7 @@
             <span class="careers-stat-label">Lender relationships</span>
           </li>
           <li>
-            <span class="careers-stat-num font-display">13</span>
+            <span class="careers-stat-num font-display" data-k2n-states="count">16</span>
             <span class="careers-stat-label">Licensed states</span>
           </li>
           <li>
@@ -412,123 +432,10 @@
           <a class="link-brass" href="/team">Meet the full team →</a>
         </p>
 
-        <!-- Google Reviews — client feedback explicitly asked for testimonials
-             on the careers page alongside the website. Full 6-card wall here
-             mirrors the homepage so direct /careers visitors (from job boards,
-             LinkedIn, etc.) see borrower voices without first visiting the
-             homepage. Cards use the shared testimonial drawer in
-             testimonials.js — click any to read the full review + reply. -->
-        <div class="careers-google-reviews">
-          <p class="eyebrow">In their words</p>
-          <h3 class="careers-google-reviews-h font-display">What borrowers say about working with the team.</h3>
-
-          <div class="google-stats">
-            <div class="google-stats-rating">
-              <span class="google-stats-score font-display">5.0</span>
-              <span class="google-stats-stars" aria-hidden="true">★★★★★</span>
-              <span class="google-stats-sr-only">5 out of 5 stars</span>
-            </div>
-            <p class="google-stats-meta">Based on <strong>16 Google reviews</strong></p>
-          </div>
-
-          <div class="testimonials-grid">
-
-            <article class="testimonial-card" data-testimonial-id="manju-h" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Manju H">
-              <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
-              <blockquote class="testimonial-quote font-display">The entire team was professional, knowledgeable, and highly responsive throughout the process. They explained every step clearly and made sure I was comfortable with the decisions being made.</blockquote>
-              <div class="testimonial-attribution">
-                <span class="testimonial-initial font-display" aria-hidden="true">M</span>
-                <div class="testimonial-identity">
-                  <p class="testimonial-name">Manju H</p>
-                  <p class="testimonial-meta">
-                    <span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span>
-                    <span class="google-badge">via Google</span>
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            <article class="testimonial-card" data-testimonial-id="naveen" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Naveen">
-              <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
-              <blockquote class="testimonial-quote font-display">He was extremely patient and knowledgeable, and genuinely cared about understanding our needs. Working with Vivek made our entire mortgage experience smooth, seamless, and stress-free.</blockquote>
-              <div class="testimonial-attribution">
-                <span class="testimonial-initial font-display" aria-hidden="true">N</span>
-                <div class="testimonial-identity">
-                  <p class="testimonial-name">Naveen</p>
-                  <p class="testimonial-meta">
-                    <span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span>
-                    <span class="google-badge">via Google</span>
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            <article class="testimonial-card" data-testimonial-id="shravan" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Shravan Kumar Amjala">
-              <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
-              <blockquote class="testimonial-quote font-display">The process was smooth, quick, and hassle-free from start to finish. They kept me informed every step of the way and made sure everything went smoothly through closing.</blockquote>
-              <div class="testimonial-attribution">
-                <span class="testimonial-initial font-display" aria-hidden="true">S</span>
-                <div class="testimonial-identity">
-                  <p class="testimonial-name">Shravan Kumar Amjala <span class="google-local-guide">· Local Guide</span></p>
-                  <p class="testimonial-meta">
-                    <span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span>
-                    <span class="google-badge">via Google</span>
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            <article class="testimonial-card" data-testimonial-id="anik-das" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Anik Das">
-              <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
-              <blockquote class="testimonial-quote font-display">The team was very responsive, professional, and easy to work with throughout the entire loan process. The loan process was quick and smooth, which made the whole experience much less stressful.</blockquote>
-              <div class="testimonial-attribution">
-                <span class="testimonial-initial font-display" aria-hidden="true">A</span>
-                <div class="testimonial-identity">
-                  <p class="testimonial-name">Anik Das</p>
-                  <p class="testimonial-meta">
-                    <span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span>
-                    <span class="google-badge">via Google</span>
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            <article class="testimonial-card" data-testimonial-id="amrth-ganapathy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Amrth Ganapathy">
-              <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
-              <blockquote class="testimonial-quote font-display">Worked with RJ twice and both has been exceptional experience. Quick connect with reasonable solutions.</blockquote>
-              <div class="testimonial-attribution">
-                <span class="testimonial-initial font-display" aria-hidden="true">A</span>
-                <div class="testimonial-identity">
-                  <p class="testimonial-name">Amrth Ganapathy</p>
-                  <p class="testimonial-meta">
-                    <span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span>
-                    <span class="google-badge">via Google</span>
-                  </p>
-                </div>
-              </div>
-            </article>
-
-            <article class="testimonial-card" data-testimonial-id="amruth-reddy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Amruth Reddy">
-              <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
-              <blockquote class="testimonial-quote font-display">They help you to understand every line item and walk you through all possible options. Love to recommend their services for anyone interested.</blockquote>
-              <div class="testimonial-attribution">
-                <span class="testimonial-initial font-display" aria-hidden="true">A</span>
-                <div class="testimonial-identity">
-                  <p class="testimonial-name">Amruth Reddy <span class="google-local-guide">· Local Guide</span></p>
-                  <p class="testimonial-meta">
-                    <span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span>
-                    <span class="google-badge">via Google</span>
-                  </p>
-                </div>
-              </div>
-            </article>
-
-          </div>
-
-          <p class="google-reviews-cta">
-            <a class="btn btn-ghost btn-sm" href="https://maps.app.goo.gl/bovhtUGU9RqtTmoa8" target="_blank" rel="noopener">Read all reviews on Google →</a>
-          </p>
-        </div>
+        <!-- Client reviews now live on their own page (/reviews). -->
+        <p class="careers-life-cta">
+          <a class="link-brass" href="/reviews">Read what borrowers say about working with the team →</a>
+        </p>
       </section>
 
       <!-- Open roles -->
@@ -865,58 +772,14 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
         </a></li>
       </ul>
-      <p class="footer-copy" style="margin:0;text-align:center;font-size:12.5px;color:var(--text-muted)">© <span id="footer-year">2026</span> Key2Nest Home Loans LLC. All rights reserved. Licensed in States AR, AZ, CO, CT, FL, GA, IN, KS, NJ, OK, SC, TN and TX. NMLS #2819804. Equal Housing Lender.</p>
+      <p class="footer-copy" style="margin:0;text-align:center;font-size:12.5px;color:var(--text-muted)">© <span id="footer-year">2026</span> Key2Nest Home Loans LLC. All rights reserved. Licensed in States <span data-k2n-states="abbr">AL, AR, AZ, CA, CO, CT, FL, GA, IL, IN, KS, NJ, OK, SC, TN and TX</span>. NMLS #2819804. Equal Housing Lender.</p>
     </div>
   </footer>
 
-  <!-- Testimonial drawer — same markup as index.html so testimonials.js
-       finds it on this page too. Clicking any testimonial card opens this
-       drawer populated from the matching entry in TESTIMONIALS. -->
-  <div id="testimonial-drawer" class="testimonial-drawer" hidden aria-hidden="true">
-    <div class="testimonial-drawer-overlay" data-td-close aria-hidden="true"></div>
-    <aside class="testimonial-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="td-name">
-      <div class="testimonial-drawer-content">
-        <div class="testimonial-drawer-top">
-          <button type="button" class="testimonial-drawer-close" data-td-close aria-label="Close review">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg>
-          </button>
-          <span class="testimonial-drawer-count" data-td-count>1 of 6</span>
-        </div>
 
-        <div class="testimonial-drawer-head">
-          <span class="testimonial-initial testimonial-initial-xl font-display" data-td-initial aria-hidden="true">N</span>
-          <div class="testimonial-drawer-identity">
-            <h2 class="testimonial-drawer-name font-display" id="td-name" data-td-name></h2>
-            <p class="testimonial-drawer-meta">
-              <span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span>
-              <span class="google-badge">via Google</span>
-              <span class="testimonial-drawer-badge" data-td-badge hidden></span>
-              <span class="testimonial-drawer-date" data-td-date></span>
-            </p>
-          </div>
-        </div>
 
-        <div class="testimonial-drawer-quote font-display" data-td-quote></div>
-
-        <div class="testimonial-drawer-response" data-td-response-wrap>
-          <p class="testimonial-drawer-response-label">Key2Nest's reply</p>
-          <div class="testimonial-drawer-response-body" data-td-response></div>
-        </div>
-
-        <div class="testimonial-drawer-actions">
-          <a class="btn btn-ghost btn-sm" data-td-link href="#" target="_blank" rel="noopener">View on Google →</a>
-          <div class="testimonial-drawer-nav">
-            <button type="button" class="testimonial-drawer-nav-btn" data-td-prev aria-label="Previous review">←</button>
-            <button type="button" class="testimonial-drawer-nav-btn" data-td-next aria-label="Next review">→</button>
-          </div>
-        </div>
-      </div>
-    </aside>
-  </div>
-
-  <script src="main.js?v=rev70" defer></script>
+  <script src="main.js?v=rev72" defer></script>
   <script src="careers.js?v=rev69" defer></script>
-  <script src="testimonials.js?v=rev69" defer></script>
 
   <!-- Careers quick-interest form handler.
        Posts to the CAREERS Apps Script endpoint (same /exec URL careers.js
@@ -1022,5 +885,6 @@
       });
     })();
   </script>
+  <script src="licensed-states.js?v=rev72" defer></script>
 </body>
 </html>

@@ -1,16 +1,19 @@
 /* =========================================================================
    Key2Nest — Testimonials data + expand-drawer behavior.
-   Loaded by both /index.html (editorial featured+grid layout) and
-   /careers.html (6-equal grid). One source of truth; both pages' drawers
-   open from the same six reviews.
+   Loaded by /index.html (featured + three-card teaser) and /reviews.html
+   (the full wall, rendered from this list). One source of truth.
 
-   To add a review: append an entry to TESTIMONIALS below. The on-page card
-   pulls its excerpt and attribution from the `excerpt` field; the drawer
-   shows `full` plus the Key2Nest `response` (owner reply) and date.
+   WHERE THE REVIEWS COME FROM
+   1. Live from Google (preferred). When REVIEWS_FEED_URL below is set to the
+      deployed reviews-apps-script.gs web app, the Reviews page, the rating
+      and the review count are loaded from the Key2Nest Google Business
+      Profile on every visit, so new Google reviews appear on their own.
+   2. The built-in TESTIMONIALS list. Used as-is while REVIEWS_FEED_URL is
+      empty, and as the fallback if the feed cannot be reached.
 
-   When the Google review count changes: update the number in each page's
-   `.google-stats-meta` block (homepage + careers). Cards cycle in the array
-   order, so Prev/Next inside the drawer walks through them left-to-right.
+   The homepage shows hand-picked cards (static HTML in index.html); only
+   its rating and count update from the feed. Names are shown exactly as
+   they appear on Google.
    ========================================================================= */
 
 (function () {
@@ -18,9 +21,16 @@
 
   const GOOGLE_PROFILE_URL = 'https://maps.app.goo.gl/bovhtUGU9RqtTmoa8';
 
+  // Paste the web-app URL of reviews-apps-script.gs here (ends in /exec).
+  // Leave empty to show only the built-in list below.
+  const REVIEWS_FEED_URL = '';
+  const FEED_CACHE_KEY = 'k2n-reviews-feed-v1';
+  const FEED_CACHE_MINUTES = 30;
+
   const TESTIMONIALS = [
     {
       id: 'manju-h',
+      excerpt: "The entire team was professional, knowledgeable, and highly responsive throughout the process. They explained every step clearly and made sure I was comfortable with the decisions being made.",
       name: 'Manju H',
       badge: null,
       initial: 'M',
@@ -30,6 +40,7 @@
     },
     {
       id: 'naveen',
+      excerpt: "Working with Vivek made our entire mortgage experience smooth, seamless, and stress-free.",
       name: 'Naveen',
       badge: null,
       initial: 'N',
@@ -39,7 +50,8 @@
     },
     {
       id: 'shravan',
-      name: 'Shravan Kumar Amjala',
+      excerpt: "The process was smooth, quick, and hassle-free from start to finish. They kept me informed every step of the way and made sure everything went smoothly through closing.",
+      name: 'shravan kumar Amjala',
       badge: 'Local Guide',
       initial: 'S',
       date: '2 days ago',
@@ -48,6 +60,7 @@
     },
     {
       id: 'anik-das',
+      excerpt: "The team was very responsive, professional, and easy to work with throughout the entire loan process. The loan process was quick and smooth, which made the whole experience much less stressful.",
       name: 'Anik Das',
       badge: null,
       initial: 'A',
@@ -57,6 +70,7 @@
     },
     {
       id: 'amrth-ganapathy',
+      excerpt: "Worked with RJ twice and both has been exceptional experience. Quick connect with reasonable solutions.",
       name: 'Amrth Ganapathy',
       badge: null,
       initial: 'A',
@@ -66,6 +80,7 @@
     },
     {
       id: 'amruth-reddy',
+      excerpt: "They help you to understand every line item and walk you through all possible options. Love to recommend their services for anyone interested.",
       name: 'Amruth Reddy',
       badge: 'Local Guide',
       initial: 'A',
@@ -73,7 +88,174 @@
       full: "I have used key2nest for my refinance and they are very good and help you to understand every line item and walk you through all possible options and make your finance/refinance process seem less. Love to recommend their services for anyone interested.",
       response: null, // this review has no owner reply on Google — drawer skips the block
     },
+    {
+      id: 'hemanth-mk',
+      excerpt: "We were able to close on time without any issues. The team was extremely helpful, responsive, and supportive throughout the entire mortgage process.",
+      name: 'Hemanth mk',
+      badge: null,
+      initial: 'H',
+      date: '',
+      full: "We had a great experience working with KEY2NEST HOME LOANS LLC! The team was extremely helpful, responsive, and supportive throughout the entire mortgage process. They patiently answered all our questions, kept us informed, and made sure everything went smoothly. Most importantly, we were able to close on time without any issues. We really appreciate their hard work and dedication. Thank you for making the entire process so easy and stress-free. Highly recommend!",
+      response: "Thank you for your valuable feedback! Happy to help.",
+    },
+    {
+      id: 'karthik-urubman',
+      excerpt: "They took the time to answer all my questions, explain the options clearly, and worked hard to secure the best deal available for me at the time.",
+      name: 'Karthik urubman',
+      badge: null,
+      initial: 'K',
+      date: '',
+      full: "I had a great experience working with this team on my recent mortgage refinance. They were extremely helpful, patient, and professional throughout the entire process. They took the time to answer all my questions, explain the options clearly, and make everything as smooth and stress-free as possible.\n\nMost importantly, they worked hard to secure the best deal available for me at the time. I truly appreciate their transparency, responsiveness, and dedication to getting things done right.\n\nI highly recommend them to anyone looking to refinance or purchase a home!",
+      response: "Thank you, Karthik, for choosing Key2Nest Home Loans and sharing your experience. We're glad our team could walk you through your options, answer your questions, and help make your refinance smooth and stress-free. We truly appreciate your trust and recommendation!",
+    },
+    {
+      id: 'anit-kumar-nayak',
+      excerpt: "The entire mortgage process was smooth, transparent, and stress-free. Their responsiveness, dedication, and customer service truly stood out.",
+      name: 'Anit Kumar Nayak',
+      badge: "Local Guide",
+      initial: 'A',
+      date: '',
+      full: "I had a great experience working with Key2Nest Home Loan LLC! The entire mortgage process was smooth, transparent, and stress-free. The team was professional, knowledgeable, and extremely helpful throughout every step.\n\nThey took the time to explain everything clearly, answered all my questions promptly, and ensured the loan process moved forward efficiently. Their responsiveness, dedication, and customer service truly stood out.\n\nI highly recommend Key2Nest Home Loan LLC to anyone looking for a reliable and trustworthy mortgage lender. Thank you for making the home financing experience so easy and hassle-free!",
+      response: "Thank you, Anit, for your thoughtful review and recommendation. We're delighted to hear that your mortgage experience felt smooth, transparent, and stress-free. Your kind words about our team mean a lot, and we truly appreciate you choosing Key2Nest Home Loans. Wishing you all the best!",
+    },
+    {
+      id: 'srinivas-reddy',
+      excerpt: "They explained every step clearly, promptly addressed all my questions, and made the loan process smooth and stress-free.",
+      name: 'srinivas reddy',
+      badge: null,
+      initial: 'S',
+      date: '',
+      full: "I had a wonderful experience working with the lending team. They were extremely professional, knowledgeable, and supportive throughout the entire process. They explained every step clearly, promptly addressed all my questions, and made the loan process smooth and stress-free. Their responsiveness, transparency, and commitment to customer satisfaction were truly appreciated. I highly recommend their services to anyone looking for a reliable and trustworthy lender.",
+      response: "Thank you, Srinivas, for your kind words and for trusting the Key2Nest team. We're glad our team could make each step clear, answer your questions, and help the process feel smooth and stress-free. We truly appreciate your recommendation and wish you all the best!",
+    },
   ];
+
+  /* -------------------- Reviews page wall --------------------
+     /reviews builds one card per entry above (except the featured one, which
+     has its own large card). Add a review to TESTIMONIALS and it appears on
+     the Reviews page automatically. `excerpt` is the short text on the card;
+     leave it out and the first ~220 characters of `full` are used. */
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+  const shorten = (text) => {
+    const flat = String(text).replace(/\s+/g, ' ').trim();
+    if (flat.length <= 230) return flat;
+    const cut = flat.slice(0, 220);
+    return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '') + '…';
+  };
+  const starString = (n) => {
+    const v = Math.max(0, Math.min(5, Math.round(Number(n) || 5)));
+    return '★★★★★'.slice(0, v) + '☆☆☆☆☆'.slice(0, 5 - v);
+  };
+  const wall = document.querySelector('[data-reviews-wall]');
+  const renderWall = () => {
+    if (!wall) return;
+    const skip = wall.getAttribute('data-reviews-skip');
+    const invite = wall.querySelector('.reviews-invite');
+    wall.querySelectorAll('.testimonial-card').forEach((c) => c.remove());
+    TESTIMONIALS.filter((t) => t.id !== skip).forEach((t) => {
+      const stars = t.stars || 5;
+      const card = document.createElement('article');
+      card.className = 'testimonial-card';
+      card.setAttribute('data-testimonial-id', t.id);
+      card.setAttribute('role', 'button');
+      card.tabIndex = 0;
+      card.setAttribute('aria-haspopup', 'dialog');
+      card.setAttribute('aria-label', 'Read the full review from ' + t.name);
+      card.innerHTML =
+        '<span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>' +
+        '<blockquote class="testimonial-quote font-display">' + esc(t.excerpt || shorten(t.full)) + '</blockquote>' +
+        '<div class="testimonial-attribution">' +
+          '<span class="testimonial-initial font-display" aria-hidden="true">' + esc(t.initial || t.name.charAt(0).toUpperCase()) + '</span>' +
+          '<div class="testimonial-identity">' +
+            '<p class="testimonial-name">' + esc(t.name) +
+              (t.badge ? ' <span class="google-local-guide">· ' + esc(t.badge) + '</span>' : '') + '</p>' +
+            '<p class="testimonial-meta"><span class="testimonial-stars" aria-label="' + stars + ' out of 5 stars">' + starString(stars) + '</span> ' +
+            '<span class="google-badge">via Google</span></p>' +
+          '</div>' +
+        '</div>';
+      wall.insertBefore(card, invite);
+    });
+  };
+  renderWall();
+
+  /* -------------------- Live Google feed --------------------
+     Expected JSON (see reviews-apps-script.gs):
+       { averageRating: 5, totalReviewCount: 42,
+         reviews: [{ id, name, stars, date, text, reply }] }   // newest first */
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  const niceDate = (iso) => {
+    const d = new Date(iso);
+    return isNaN(d) ? '' : MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  };
+  const sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+
+  const applyFeed = (feed) => {
+    if (!feed || !Array.isArray(feed.reviews)) return;
+
+    // Rating + count, on every page that shows them.
+    const total = Number(feed.totalReviewCount) || feed.reviews.length;
+    const avg = Number(feed.averageRating);
+    document.querySelectorAll('[data-reviews-count]').forEach((el) => { el.textContent = String(total); });
+    if (avg > 0) {
+      document.querySelectorAll('[data-reviews-score]').forEach((el) => { el.textContent = avg.toFixed(1); });
+      document.querySelectorAll('[data-reviews-stars]').forEach((el) => { el.textContent = starString(avg); });
+      document.querySelectorAll('[data-reviews-stars-label]').forEach((el) => { el.textContent = 'Rated ' + avg.toFixed(1) + ' out of 5 stars'; });
+    }
+
+    // The full list replaces the built-in one only on the Reviews page. The
+    // homepage cards are hand-picked and keep opening the built-in entries.
+    if (!wall) return;
+    const builtIn = TESTIMONIALS.slice();
+    const used = {};
+    const live = feed.reviews
+      .filter((r) => r && r.name && r.text && String(r.text).trim())
+      .map((r, i) => {
+        const match = builtIn.find((t) => !used[t.id] && sameName(t.name, r.name));
+        if (match) used[match.id] = true;
+        return {
+          id: match ? match.id : 'g-' + (r.id || i),
+          excerpt: match ? match.excerpt : null,
+          name: r.name,                                   // exactly as on Google
+          badge: match ? match.badge : null,
+          initial: String(r.name).trim().charAt(0).toUpperCase(),
+          stars: Number(r.stars) || 5,
+          date: niceDate(r.date),
+          full: String(r.text).trim(),
+          response: r.reply ? String(r.reply).trim() : null,
+        };
+      });
+    if (!live.length) return;
+    // Keep the featured review's entry even if the feed no longer has it, so
+    // its card still opens.
+    const skip = wall.getAttribute('data-reviews-skip');
+    const featured = builtIn.find((t) => t.id === skip);
+    if (featured && !live.some((t) => t.id === skip)) live.push(featured);
+    TESTIMONIALS.splice(0, TESTIMONIALS.length, ...live);
+    renderWall();
+  };
+
+  if (REVIEWS_FEED_URL) {
+    let cached = null;
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(FEED_CACHE_KEY) || 'null');
+      if (raw && Date.now() - raw.at < FEED_CACHE_MINUTES * 60000) cached = raw.feed;
+    } catch (e) { /* private mode */ }
+    if (cached) {
+      applyFeed(cached);
+    } else {
+      fetch(REVIEWS_FEED_URL, { redirect: 'follow' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((feed) => {
+          if (!feed || feed.error) return;
+          applyFeed(feed);
+          try { sessionStorage.setItem(FEED_CACHE_KEY, JSON.stringify({ at: Date.now(), feed })); } catch (e) { /* ignore */ }
+        })
+        .catch(() => { /* feed unreachable — built-in list stays */ });
+    }
+  }
 
   /* -------------------- Drawer -------------------- */
 
@@ -111,9 +293,14 @@
     if (!t) return;
     currentIndex = index;
 
-    initialEl.textContent = t.initial;
+    initialEl.textContent = t.initial || t.name.charAt(0).toUpperCase();
     nameEl.textContent = t.name;
-    dateEl.textContent = t.date;
+    dateEl.textContent = t.date || '';
+    const starsEl = drawer.querySelector('.testimonial-drawer-meta .testimonial-stars');
+    if (starsEl) {
+      starsEl.textContent = starString(t.stars || 5);
+      starsEl.setAttribute('aria-label', (t.stars || 5) + ' out of 5 stars');
+    }
     quoteEl.innerHTML = renderParagraphs(t.full);
 
     if (t.badge) {
