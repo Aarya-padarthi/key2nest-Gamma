@@ -3,19 +3,29 @@
    Loaded by /index.html (featured + three-card teaser) and /reviews.html
    (the full wall, rendered from this list). One source of truth.
 
-   To add a review: append an entry to TESTIMONIALS below. The on-page card
-   pulls its excerpt and attribution from the `excerpt` field; the drawer
-   shows `full` plus the Key2Nest `response` (owner reply) and date.
+   WHERE THE REVIEWS COME FROM
+   1. Live from Google (preferred). When REVIEWS_FEED_URL below is set to the
+      deployed reviews-apps-script.gs web app, the Reviews page, the rating
+      and the review count are loaded from the Key2Nest Google Business
+      Profile on every visit, so new Google reviews appear on their own.
+   2. The built-in TESTIMONIALS list. Used as-is while REVIEWS_FEED_URL is
+      empty, and as the fallback if the feed cannot be reached.
 
-   When the Google review count changes: update the number in each page's
-   `.google-stats-meta` block (homepage + careers). Cards cycle in the array
-   order, so Prev/Next inside the drawer walks through them left-to-right.
+   The homepage shows hand-picked cards (static HTML in index.html); only
+   its rating and count update from the feed. Names are shown exactly as
+   they appear on Google.
    ========================================================================= */
 
 (function () {
   'use strict';
 
   const GOOGLE_PROFILE_URL = 'https://maps.app.goo.gl/bovhtUGU9RqtTmoa8';
+
+  // Paste the web-app URL of reviews-apps-script.gs here (ends in /exec).
+  // Leave empty to show only the built-in list below.
+  const REVIEWS_FEED_URL = '';
+  const FEED_CACHE_KEY = 'k2n-reviews-feed-v1';
+  const FEED_CACHE_MINUTES = 30;
 
   const TESTIMONIALS = [
     {
@@ -41,7 +51,7 @@
     {
       id: 'shravan',
       excerpt: "The process was smooth, quick, and hassle-free from start to finish. They kept me informed every step of the way and made sure everything went smoothly through closing.",
-      name: 'Shravan Kumar Amjala',
+      name: 'shravan kumar Amjala',
       badge: 'Local Guide',
       initial: 'S',
       date: '2 days ago',
@@ -81,7 +91,7 @@
     {
       id: 'hemanth-mk',
       excerpt: "We were able to close on time without any issues. The team was extremely helpful, responsive, and supportive throughout the entire mortgage process.",
-      name: 'Hemanth MK',
+      name: 'Hemanth mk',
       badge: null,
       initial: 'H',
       date: '',
@@ -91,7 +101,7 @@
     {
       id: 'karthik-urubman',
       excerpt: "They took the time to answer all my questions, explain the options clearly, and worked hard to secure the best deal available for me at the time.",
-      name: 'Karthik Urubman',
+      name: 'Karthik urubman',
       badge: null,
       initial: 'K',
       date: '',
@@ -111,7 +121,7 @@
     {
       id: 'srinivas-reddy',
       excerpt: "They explained every step clearly, promptly addressed all my questions, and made the loan process smooth and stress-free.",
-      name: 'Srinivas Reddy',
+      name: 'srinivas reddy',
       badge: null,
       initial: 'S',
       date: '',
@@ -134,12 +144,18 @@
     const cut = flat.slice(0, 220);
     return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '') + '…';
   };
+  const starString = (n) => {
+    const v = Math.max(0, Math.min(5, Math.round(Number(n) || 5)));
+    return '★★★★★'.slice(0, v) + '☆☆☆☆☆'.slice(0, 5 - v);
+  };
   const wall = document.querySelector('[data-reviews-wall]');
-  if (wall) {
+  const renderWall = () => {
+    if (!wall) return;
     const skip = wall.getAttribute('data-reviews-skip');
     const invite = wall.querySelector('.reviews-invite');
     wall.querySelectorAll('.testimonial-card').forEach((c) => c.remove());
     TESTIMONIALS.filter((t) => t.id !== skip).forEach((t) => {
+      const stars = t.stars || 5;
       const card = document.createElement('article');
       card.className = 'testimonial-card';
       card.setAttribute('data-testimonial-id', t.id);
@@ -151,16 +167,94 @@
         '<span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>' +
         '<blockquote class="testimonial-quote font-display">' + esc(t.excerpt || shorten(t.full)) + '</blockquote>' +
         '<div class="testimonial-attribution">' +
-          '<span class="testimonial-initial font-display" aria-hidden="true">' + esc(t.initial || t.name.charAt(0)) + '</span>' +
+          '<span class="testimonial-initial font-display" aria-hidden="true">' + esc(t.initial || t.name.charAt(0).toUpperCase()) + '</span>' +
           '<div class="testimonial-identity">' +
             '<p class="testimonial-name">' + esc(t.name) +
               (t.badge ? ' <span class="google-local-guide">· ' + esc(t.badge) + '</span>' : '') + '</p>' +
-            '<p class="testimonial-meta"><span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span> ' +
+            '<p class="testimonial-meta"><span class="testimonial-stars" aria-label="' + stars + ' out of 5 stars">' + starString(stars) + '</span> ' +
             '<span class="google-badge">via Google</span></p>' +
           '</div>' +
         '</div>';
       wall.insertBefore(card, invite);
     });
+  };
+  renderWall();
+
+  /* -------------------- Live Google feed --------------------
+     Expected JSON (see reviews-apps-script.gs):
+       { averageRating: 5, totalReviewCount: 42,
+         reviews: [{ id, name, stars, date, text, reply }] }   // newest first */
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  const niceDate = (iso) => {
+    const d = new Date(iso);
+    return isNaN(d) ? '' : MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  };
+  const sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
+
+  const applyFeed = (feed) => {
+    if (!feed || !Array.isArray(feed.reviews)) return;
+
+    // Rating + count, on every page that shows them.
+    const total = Number(feed.totalReviewCount) || feed.reviews.length;
+    const avg = Number(feed.averageRating);
+    document.querySelectorAll('[data-reviews-count]').forEach((el) => { el.textContent = String(total); });
+    if (avg > 0) {
+      document.querySelectorAll('[data-reviews-score]').forEach((el) => { el.textContent = avg.toFixed(1); });
+      document.querySelectorAll('[data-reviews-stars]').forEach((el) => { el.textContent = starString(avg); });
+      document.querySelectorAll('[data-reviews-stars-label]').forEach((el) => { el.textContent = 'Rated ' + avg.toFixed(1) + ' out of 5 stars'; });
+    }
+
+    // The full list replaces the built-in one only on the Reviews page. The
+    // homepage cards are hand-picked and keep opening the built-in entries.
+    if (!wall) return;
+    const builtIn = TESTIMONIALS.slice();
+    const used = {};
+    const live = feed.reviews
+      .filter((r) => r && r.name && r.text && String(r.text).trim())
+      .map((r, i) => {
+        const match = builtIn.find((t) => !used[t.id] && sameName(t.name, r.name));
+        if (match) used[match.id] = true;
+        return {
+          id: match ? match.id : 'g-' + (r.id || i),
+          excerpt: match ? match.excerpt : null,
+          name: r.name,                                   // exactly as on Google
+          badge: match ? match.badge : null,
+          initial: String(r.name).trim().charAt(0).toUpperCase(),
+          stars: Number(r.stars) || 5,
+          date: niceDate(r.date),
+          full: String(r.text).trim(),
+          response: r.reply ? String(r.reply).trim() : null,
+        };
+      });
+    if (!live.length) return;
+    // Keep the featured review's entry even if the feed no longer has it, so
+    // its card still opens.
+    const skip = wall.getAttribute('data-reviews-skip');
+    const featured = builtIn.find((t) => t.id === skip);
+    if (featured && !live.some((t) => t.id === skip)) live.push(featured);
+    TESTIMONIALS.splice(0, TESTIMONIALS.length, ...live);
+    renderWall();
+  };
+
+  if (REVIEWS_FEED_URL) {
+    let cached = null;
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(FEED_CACHE_KEY) || 'null');
+      if (raw && Date.now() - raw.at < FEED_CACHE_MINUTES * 60000) cached = raw.feed;
+    } catch (e) { /* private mode */ }
+    if (cached) {
+      applyFeed(cached);
+    } else {
+      fetch(REVIEWS_FEED_URL, { redirect: 'follow' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((feed) => {
+          if (!feed || feed.error) return;
+          applyFeed(feed);
+          try { sessionStorage.setItem(FEED_CACHE_KEY, JSON.stringify({ at: Date.now(), feed })); } catch (e) { /* ignore */ }
+        })
+        .catch(() => { /* feed unreachable — built-in list stays */ });
+    }
   }
 
   /* -------------------- Drawer -------------------- */
@@ -199,9 +293,14 @@
     if (!t) return;
     currentIndex = index;
 
-    initialEl.textContent = t.initial;
+    initialEl.textContent = t.initial || t.name.charAt(0).toUpperCase();
     nameEl.textContent = t.name;
-    dateEl.textContent = t.date;
+    dateEl.textContent = t.date || '';
+    const starsEl = drawer.querySelector('.testimonial-drawer-meta .testimonial-stars');
+    if (starsEl) {
+      starsEl.textContent = starString(t.stars || 5);
+      starsEl.setAttribute('aria-label', (t.stars || 5) + ' out of 5 stars');
+    }
     quoteEl.innerHTML = renderParagraphs(t.full);
 
     if (t.badge) {
