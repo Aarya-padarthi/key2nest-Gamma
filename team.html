@@ -72,7 +72,7 @@
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=rev70" />
+  <link rel="stylesheet" href="styles.css?v=rev71" />
   <link rel="stylesheet" href="/assets/tailwind-a.css?v=bd1f521d" />
 </head>
 <body class="bg-navy text-cream font-sans antialiased">
@@ -108,6 +108,7 @@
         </div>
         <a href="/#faq" class="nav-link">FAQ</a>
         <a href="/careers" class="nav-link">Careers</a>
+        <a href="/reviews" class="nav-link">Reviews</a>
         <a href="/#contact" class="nav-link">Contact</a>
       </nav>
 
@@ -154,6 +155,7 @@
         </div>
         <a href="/#faq" class="mobile-link">FAQ</a>
         <a href="/careers" class="mobile-link">Careers</a>
+        <a href="/reviews" class="mobile-link">Reviews</a>
         <a href="/#contact" class="mobile-link">Contact</a>
       </nav>
     </div>
@@ -255,6 +257,7 @@
             <li><a href="/team">Team</a></li>
             <li><a href="/#faq">FAQ</a></li>
             <li><a href="/careers">Careers</a></li>
+            <li><a href="/reviews">Reviews</a></li>
             <li><a href="/#contact">Contact</a></li>
           </ul>
         </div>
@@ -294,9 +297,9 @@
       </div>
 
       <div class="footer-bottom">
-        <p class="footer-copy">© <span id="footer-year">2026</span> Key2Nest Home Loans LLC. All rights reserved. Licensed in States AR, AZ, CO, CT, FL, GA, IN, KS, NJ, OK, SC, TN and TX.</p>
+        <p class="footer-copy">© <span id="footer-year">2026</span> Key2Nest Home Loans LLC. All rights reserved. Licensed in States <span data-k2n-states="abbr">AL, AR, AZ, CA, CO, CT, FL, GA, IL, IN, KS, NJ, OK, SC, TN and TX</span>.</p>
         <p class="footer-disclosure">
-          Key2Nest Home Loans LLC is a licensed mortgage broker, licensed in AR, AZ, CO, CT, FL, GA, IN, KS, NJ, OK, SC, TN and TX. NMLS <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2819804" target="_blank" rel="noopener" class="link-brass">#2819804</a>. <strong>This is not a commitment to lend.</strong> All loan programs subject to credit approval, property qualification, and applicable state and federal regulations. Rates shown are for illustrative purposes only and are not guaranteed. Actual rates and terms may vary based on individual creditworthiness, market conditions, and lender overlays. Equal Housing Lender.
+          Key2Nest Home Loans LLC is a licensed mortgage broker, licensed in <span data-k2n-states="abbr">AL, AR, AZ, CA, CO, CT, FL, GA, IL, IN, KS, NJ, OK, SC, TN and TX</span>. NMLS <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2819804" target="_blank" rel="noopener" class="link-brass">#2819804</a>. <strong>This is not a commitment to lend.</strong> All loan programs subject to credit approval, property qualification, and applicable state and federal regulations. Rates shown are for illustrative purposes only and are not guaranteed. Actual rates and terms may vary based on individual creditworthiness, market conditions, and lender overlays. Equal Housing Lender.
         </p>
         <p class="footer-texas-disclosure">TEXAS RESIDENTS: CONSUMERS WISHING TO FILE A COMPLAINT AGAINST A MORTGAGE COMPANY OR RESIDENTIAL MORTGAGE LOAN ORIGINATOR LICENSED IN TEXAS SHOULD SEND A COMPLETED COMPLAINT FORM TO THE DEPARTMENT OF SAVINGS AND MORTGAGE LENDING (SML): 2601 N. LAMAR BLVD., SUITE 201, AUSTIN, TEXAS 78705; TEL: 1-877-276-5550. INFORMATION AND FORMS ARE AVAILABLE ON SML'S WEBSITE: SML.TEXAS.GOV.</p>
       </div>
@@ -307,7 +310,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 
   <!-- Nav / theme toggle / dropdown handlers from the main bundle. -->
-  <script src="main.js?v=rev70" defer></script>
+  <script src="main.js?v=rev71" defer></script>
 
   <!-- =============================================================
        TEAM DIRECTORY DATA + DRAWER BEHAVIOR
@@ -604,5 +607,6 @@
       if (y) y.textContent = new Date().getFullYear();
     })();
   </script>
+  <script src="licensed-states.js?v=rev71" defer></script>
 </body>
 </html>

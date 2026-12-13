@@ -286,10 +286,11 @@
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
-  /* Empty-state: every calculator opens blank with its sliders parked at the
-     left. Nothing is computed until the visitor has supplied every input the
-     formula needs — showing a payment derived from a 0.5% rate they never
-     chose would be worse than showing nothing. */
+  /* Every calculator opens pre-filled with realistic starting values (set as
+     `value` attributes in the HTML) so visitors see a worked example and can
+     drag either way. If a visitor clears a field the panel falls back to the
+     empty state — nothing is computed until every input the formula needs is
+     present. */
   const EMPTY = '—';
   const isBlank = (el) => !el || String(el.value).trim() === '';
   const anyBlank = (els) => els.some(isBlank);
@@ -384,6 +385,13 @@
       });
       panels.forEach((p) => { p.hidden = p.id !== `calc-panel-${id}`; });
       const active = document.getElementById(`calc-panel-${id}`);
+      // A panel that was display:none when the scroll-reveal ran never gets
+      // its fade-in, so it would open invisible. Force it visible on switch.
+      if (active) {
+        if (window.gsap) window.gsap.killTweensOf(active);
+        active.style.opacity = '1';
+        active.style.transform = 'none';
+      }
       active?.querySelectorAll('.calc-range').forEach(setRangeFill);
       if (id === 'afford') aCalc();
       else if (id === 'refi') rCalc();
