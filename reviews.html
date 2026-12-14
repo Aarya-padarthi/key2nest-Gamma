@@ -25,7 +25,10 @@
   <meta property="og:url" content="https://www.key2nesthomeloans.com/reviews" />
   <meta property="og:title" content="Client Reviews | Key2Nest Home Loans" />
   <meta property="og:description" content="Read verified Google reviews from Key2Nest Home Loans clients — home buyers and refinancing homeowners on what it was like to work with our team." />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://www.key2nesthomeloans.com/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Client Reviews | Key2Nest Home Loans" />
   <meta name="twitter:description" content="Read verified Google reviews from Key2Nest Home Loans clients — home buyers and refinancing homeowners on what it was like to work with our team." />
 
@@ -34,6 +37,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300..700;1,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap" rel="stylesheet" />
 <!-- Theme bootstrap — runs before first paint so there is no flash. -->
   <script>
+    // Scroll-reveal starts hidden only while scripting is working: the class is
+    // dropped again if main.js has not started within 4s (blocked, failed, slow).
+    document.documentElement.classList.add('k2n-js');
+    window.__k2nRevealGuard = setTimeout(function () { document.documentElement.classList.remove('k2n-js'); }, 4000);
     (function () {
       var stored = null;
       try { stored = localStorage.getItem('k2n-theme'); } catch (e) {}
@@ -49,7 +56,7 @@
       }
     })();
   </script>
-  <link rel="stylesheet" href="styles.css?v=rev75" />
+  <link rel="stylesheet" href="styles.css?v=rev76" />
   <link rel="stylesheet" href="/assets/tailwind-a.css?v=bd1f521d" />
 </head>
 <body class="bg-navy text-cream font-sans antialiased">
@@ -152,6 +159,7 @@
         <a href="/careers" class="mobile-link">Careers</a>
         <a href="/#testimonials" class="mobile-link" aria-current="page">Reviews</a>
         <a href="/#contact" class="mobile-link">Contact</a>
+        <a href="tel:+14694816216" class="mobile-link mobile-call">Call +1 (469) 481-6216</a>
       </nav>
     </div>
   </header>
@@ -198,13 +206,12 @@
         <h2 class="google-stats-sr-only" id="reviews-h">Client reviews</h2>
 
         <!-- Featured review -->
-        <article
+        <div
           class="testimonial-featured"
           data-testimonial-id="naveen"
           role="button"
           tabindex="0"
           aria-haspopup="dialog"
-          aria-label="Read the full review from Naveen"
           data-reveal
         >
           <span class="testimonial-featured-mark" aria-hidden="true">&ldquo;</span>
@@ -221,11 +228,12 @@
             </div>
             <span class="testimonial-featured-expand" aria-hidden="true">Read full review →</span>
           </div>
-        </article>
+<span class="k2n-sr-only">Read the full review</span>
+        </div>
 
         <div class="testimonials-grid reviews-wall mt-6 md:mt-8" data-reviews-wall data-reviews-skip="naveen">
 
-          <article class="testimonial-card" data-testimonial-id="manju-h" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Manju H">
+          <div class="testimonial-card" data-testimonial-id="manju-h" role="button" tabindex="0" aria-haspopup="dialog">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">The entire team was professional, knowledgeable, and highly responsive throughout the process. They explained every step clearly and made sure I was comfortable with the decisions being made.</blockquote>
             <div class="testimonial-attribution">
@@ -238,24 +246,26 @@
                 </p>
               </div>
             </div>
-          </article>
+<span class="k2n-sr-only">Read the full review</span>
+          </div>
 
-          <article class="testimonial-card" data-testimonial-id="shravan" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Shravan Kumar Amjala">
+          <div class="testimonial-card" data-testimonial-id="shravan" role="button" tabindex="0" aria-haspopup="dialog">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">The process was smooth, quick, and hassle-free from start to finish. They kept me informed every step of the way and made sure everything went smoothly through closing.</blockquote>
             <div class="testimonial-attribution">
               <span class="testimonial-initial font-display" aria-hidden="true">S</span>
               <div class="testimonial-identity">
-                <p class="testimonial-name">Shravan Kumar Amjala <span class="google-local-guide">· Local Guide</span></p>
+                <p class="testimonial-name">shravan kumar Amjala <span class="google-local-guide">· Local Guide</span></p>
                 <p class="testimonial-meta">
                   <span class="testimonial-stars" aria-label="5 out of 5 stars">★★★★★</span>
                   <span class="google-badge">via Google</span>
                 </p>
               </div>
             </div>
-          </article>
+<span class="k2n-sr-only">Read the full review</span>
+          </div>
 
-          <article class="testimonial-card" data-testimonial-id="anik-das" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Anik Das">
+          <div class="testimonial-card" data-testimonial-id="anik-das" role="button" tabindex="0" aria-haspopup="dialog">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">The team was very responsive, professional, and easy to work with throughout the entire loan process. The loan process was quick and smooth, which made the whole experience much less stressful.</blockquote>
             <div class="testimonial-attribution">
@@ -268,9 +278,10 @@
                 </p>
               </div>
             </div>
-          </article>
+<span class="k2n-sr-only">Read the full review</span>
+          </div>
 
-          <article class="testimonial-card" data-testimonial-id="amrth-ganapathy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Amrth Ganapathy">
+          <div class="testimonial-card" data-testimonial-id="amrth-ganapathy" role="button" tabindex="0" aria-haspopup="dialog">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">Worked with RJ twice and both has been exceptional experience. Quick connect with reasonable solutions.</blockquote>
             <div class="testimonial-attribution">
@@ -283,9 +294,10 @@
                 </p>
               </div>
             </div>
-          </article>
+<span class="k2n-sr-only">Read the full review</span>
+          </div>
 
-          <article class="testimonial-card" data-testimonial-id="amruth-reddy" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Read the full review from Amruth Reddy">
+          <div class="testimonial-card" data-testimonial-id="amruth-reddy" role="button" tabindex="0" aria-haspopup="dialog">
             <span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>
             <blockquote class="testimonial-quote font-display">They help you to understand every line item and walk you through all possible options. Love to recommend their services for anyone interested.</blockquote>
             <div class="testimonial-attribution">
@@ -298,7 +310,8 @@
                 </p>
               </div>
             </div>
-          </article>
+<span class="k2n-sr-only">Read the full review</span>
+          </div>
 
           <!-- Invitation tile -->
           <aside class="reviews-invite" data-reveal>
@@ -389,7 +402,7 @@
           <p class="footer-tag">A licensed mortgage company providing home financing solutions — access to 20+ lenders and licensed mortgage loan originators guiding you from first conversation to closing.</p>
           <img src="assets/EHL_Gold-1x.png" srcset="assets/EHL_Gold-1x.png 1x, assets/EHL_Gold-2x.png 2x" alt="Equal Housing Lender"
                width="176" height="176" loading="lazy" decoding="async" class="ehl-mark ehl-mark-dark" />
-          <img src="assets/EHL_Navy.png" alt="Equal Housing Lender"
+          <img src="assets/EHL_Navy-1x.png" srcset="assets/EHL_Navy-1x.png 1x, assets/EHL_Navy-2x.png 2x" alt="Equal Housing Lender"
                width="176" height="176" loading="lazy" decoding="async" class="ehl-mark ehl-mark-light" />
           <p class="footer-ehl-sub">All loan programs subject to credit approval.</p>
         </div>
@@ -455,8 +468,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script src="licensed-states.js?v=rev72" defer></script>
-  <script src="main.js?v=rev72" defer></script>
-  <script src="testimonials.js?v=rev74" defer></script>
+  <script src="licensed-states.js?v=rev76" defer></script>
+  <script src="main.js?v=rev76" defer></script>
+  <script src="testimonials.js?v=rev76" defer></script>
 </body>
 </html>

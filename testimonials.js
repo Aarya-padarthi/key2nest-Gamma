@@ -156,13 +156,12 @@
     wall.querySelectorAll('.testimonial-card').forEach((c) => c.remove());
     TESTIMONIALS.filter((t) => t.id !== skip).forEach((t) => {
       const stars = t.stars || 5;
-      const card = document.createElement('article');
+      const card = document.createElement('div');
       card.className = 'testimonial-card';
       card.setAttribute('data-testimonial-id', t.id);
       card.setAttribute('role', 'button');
       card.tabIndex = 0;
       card.setAttribute('aria-haspopup', 'dialog');
-      card.setAttribute('aria-label', 'Read the full review from ' + t.name);
       card.innerHTML =
         '<span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>' +
         '<blockquote class="testimonial-quote font-display">' + esc(t.excerpt || shorten(t.full)) + '</blockquote>' +
@@ -174,7 +173,10 @@
             '<p class="testimonial-meta"><span class="testimonial-stars" aria-label="' + stars + ' out of 5 stars">' + starString(stars) + '</span> ' +
             '<span class="google-badge">via Google</span></p>' +
           '</div>' +
-        '</div>';
+        '</div>' +
+        // The card's accessible name is its own visible text (WCAG 2.5.3); this
+        // adds what activating it does.
+        '<span class="k2n-sr-only">Read the full review</span>';
       wall.insertBefore(card, invite);
     });
   };
@@ -295,7 +297,9 @@
 
     initialEl.textContent = t.initial || t.name.charAt(0).toUpperCase();
     nameEl.textContent = t.name;
-    dateEl.textContent = t.date || '';
+    // "3 days ago" is only true on the day it was copied from Google. Show a
+    // date only when it is an absolute one (the live feed supplies month + year).
+    dateEl.textContent = t.date && !/\bago\s*$/i.test(t.date) ? t.date : '';
     const starsEl = drawer.querySelector('.testimonial-drawer-meta .testimonial-stars');
     if (starsEl) {
       starsEl.textContent = starString(t.stars || 5);

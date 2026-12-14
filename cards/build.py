@@ -137,7 +137,7 @@ PEOPLE = [
         "apply_name": "RJ",
         "title": "Co-Founder / Sr. Mortgage Loan Originator",
         "nmls": "2142434",
-        "photo": "Rajaneesh_new.png",
+        "photo": "Rajaneesh_new.jpg",
         "phone": "+15085728811", "phone_display": "+1 (508) 572-8811",
         "email": "rj@key2nesthomeloans.com",
         "whatsapp": "15085728811",
@@ -253,8 +253,10 @@ def build_contact_rows(p):
     rows.append(("website", "Website", website_label,
                  COMPANY["site_url"], ' target="_blank" rel="noopener"'))
     html_rows = []
+    # The accessible name starts with the visible "label value" text, so
+    # speech-input users can say what they see (WCAG 2.5.3); the name follows.
     for key, label, value, href, attrs in rows:
-        html_rows.append(f'''      <a class="row" href="{href}"{attrs} aria-label="{label} {esc(p['name'])}">
+        html_rows.append(f'''      <a class="row" href="{href}"{attrs} aria-label="{label} {esc(value)} — {esc(p['name'])}">
         <span class="row-ic" aria-hidden="true">{ICONS[key]}</span>
         <span class="row-main">
           <span class="row-label">{label}</span>
