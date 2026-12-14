@@ -220,7 +220,7 @@ test('validation rules are the same in main.js and careers.js', () => {
   assert.equal(body(main), body(careers), 'isValidPhone');
 });
 
-test('team roster: every member has an NMLS ID, so every Apply link is real', () => {
+test('team roster: each member has a unique NMLS ID and a contact card', () => {
   const html = read('team.html');
   const block = html.slice(html.indexOf('const members = ['), html.indexOf('// Sort A→Z'));
   const slugs = [...block.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
@@ -232,4 +232,65 @@ test('team roster: every member has an NMLS ID, so every Apply link is real', ()
   const home = read('index.html');
   const homeIds = [...home.matchAll(/INDIVIDUAL\/(\d+)/g)].map((m) => m[1]);
   [...new Set(homeIds)].forEach((id) => assert.ok(nmls.includes(id), `homepage NMLS ${id} is on the team roster`));
+});
+
+test('team roster, structured data, cards, vCards and short links agree for all nine officers', () => {
+  const html = read('team.html');
+  const block = html.slice(html.indexOf('const members = ['), html.indexOf('// Sort A→Z'));
+  const slugs = [...block.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
+  const nmls = [...block.matchAll(/nmls: '(\d+)'/g)].map((m) => m[1]);
+  assert.equal(slugs.length, 9, 'nine officers on the team page');
+  assert.ok(!/applyEnabled:\s*false/.test(block), 'every officer has a confirmed Apply destination');
+  const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(ld.employee.map((e) => e.identifier.replace('NMLS #', '')).sort(), [...nmls].sort(), 'JSON-LD lists the same officers');
+  const redirects = read('_redirects');
+  slugs.forEach((slug, i) => {
+    assert.match(redirects, new RegExp(`^/team/${slug}\\s+/cards/${slug}/index\\.html\\s+200$`, 'm'), `short link /team/${slug}`);
+    const card = read(`cards/${slug}/index.html`);
+    assert.ok(card.includes(`https://key2nesthomeloans.my1003app.com/${nmls[i]}/register`), `${slug}: card Apply link uses their NMLS`);
+    assert.ok(card.includes('<link rel="canonical" href="https://www.key2nesthomeloans.com/team/' + slug + '"'), `${slug}: canonical on the served host`);
+    const vcf = read(`cards/vcards/${slug}.vcf`);
+    assert.ok(vcf.includes(`NOTE:NMLS #${nmls[i]} `), `${slug}: vCard NMLS`);
+    assert.ok(!/^PHOTO;[^:]*TYPE=WEBP/m.test(vcf), `${slug}: vCard photo is not WebP`);
+    assert.ok(!/\r\r/.test(vcf) && !/[^\r]\n/.test(vcf), `${slug}: vCard lines end in a single CRLF`);
+    ['svg', 'png'].forEach((ext) => assert.ok(fs.existsSync(path.join(ROOT, 'cards', 'qr', `${slug}.${ext}`)), `${slug}: QR ${ext}`));
+  });
+  const m = block.slice(block.indexOf("slug: 'sreenatha'"));
+  ["displayName: 'Sreenatha Reddy Middhi'", "title: 'Mortgage Loan Originator'", "nmls: '2798284'", "phone: '+19195253085'",
+    "phoneDisplay: '+1 (919) 525-3085'", "email: 'middhis@key2nesthomeloans.com'"].forEach((f) => assert.ok(m.slice(0, m.indexOf('}')).includes(f), f));
+});
+
+test('state disclosures match the licensed footprint and corporate address', () => {
+  const page = read('licensing-disclaimer.html');
+  const records = [...page.matchAll(/<details [^>]*data-state="([A-Z]{2})">([\s\S]*?)<\/details>/g)];
+  assert.deepEqual(records.map(m => m[1]).sort(), [...LICENSED].sort());
+  // Company records from the December 14, 2026 NMLS Consumer Access report.
+  const expected = {
+    AL: ["Mortgage Brokers License", "2819804"],
+    AZ: ["Mortgage Banker License", "BK-2018389"],
+    AR: ["Combination Mortgage Banker-Broker-Servicer License", "2819804"],
+    CA: ["Financing Law License", "60DBO-221739"],
+    CO: ["Mortgage Company Registration", null],
+    CT: ["Mortgage Lender License", "ML-2819804"],
+    FL: ["Mortgage Lender License", "MLD2814"],
+    GA: ["Mortgage Lender License", "2819804"],
+    IL: ["Residential Mortgage License", "MB.6850401"],
+    IN: ["Loan Broker License", "2819804"],
+    KS: ["Mortgage Company License", "MC.0027797"],
+    NJ: ["Residential Mortgage Lender License", null],
+    OK: ["Mortgage Broker License", "MB018486"],
+    SC: ["Mortgage Broker License", null],
+    TN: ["Mortgage License", "2819804"],
+    TX: ["Mortgage Company License", null],
+  };
+  for (const [, code, record] of records) {
+    const [title, number] = expected[code];
+    const suffix = number ? ' #<strong>' + number + '</strong>' : '<br /><small>No separate number listed in NMLS.</small>';
+    assert.ok(record.includes('<p>' + title + suffix), code + ' license type and number');
+    assert.ok(record.includes('Company NMLS #2819804'));
+    assert.ok(record.includes('<b>' + NAMES[code] + '</b>'));
+    assert.ok(record.includes('2120 Prairie Dr, #903, Prosper, TX 75078'));
+    assert.match(record, /tel:\+1\d{10}/);
+  }
+  assert.match(page, /BK-BR-2018390/);
 });

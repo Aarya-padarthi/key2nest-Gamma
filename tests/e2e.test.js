@@ -10,7 +10,7 @@ test.before(async () => { ({ browser, BASE } = await start()); });
 test.after(async () => { await stop(browser); });
 
 const PAGES = ['/', '/team', '/careers', '/reviews', '/privacy', '/terms', '/accessibility', '/licensing-disclaimer'];
-const CARD_SLUGS = ['vivek', 'naveen', 'sreedhar', 'lakshmi', 'rj', 'sindhura', 'sridhar', 'imaad'];
+const CARD_SLUGS = ['vivek', 'naveen', 'sreedhar', 'lakshmi', 'rj', 'sindhura', 'sridhar', 'imaad', 'sreenatha'];
 const ANCHORS = ['programs', 'states', 'calculator', 'process', 'testimonials', 'founders', 'faq', 'contact'];
 const num = (s) => parseFloat(String(s).replace(/[^\d.-]/g, ''));
 const text = (page, sel) => page.locator(sel).first().textContent().then((t) => t.trim());
@@ -583,7 +583,7 @@ test('careers application: role panel, résumé rules, success / duplicate / fai
 });
 
 // ---------------------------------------------------------------------------
-test('K2N-016: every loan officer has a personal Apply link (homepage cards and team drawer)', async () => {
+test('K2N-016: all nine officers — A→Z roster, contacts, NMLS links and verified Apply links', async () => {
   const s = await open(browser);
   const p = s.page;
   await p.goto(BASE + '/#founders', { waitUntil: 'load' });
@@ -596,23 +596,115 @@ test('K2N-016: every loan officer has a personal Apply link (homepage cards and 
 
   await p.goto(BASE + '/team', { waitUntil: 'load' });
   const roster = await p.evaluate(() => [...document.querySelectorAll('.member-card')].map((c) => c.dataset.slug));
-  assert.equal(roster.length, 8);
+  // Sorted by last name: Boddu, Cheedhalla, Ghouri, Jandhyam, Jasti, Middhi, Purumandla, Sannidhi, Seelam.
+  assert.deepEqual(roster, ['vivek', 'naveen', 'imaad', 'rj', 'lakshmi', 'sreenatha', 'sindhura', 'sridhar', 'sreedhar'], 'roster is alphabetical by last name');
   const seen = new Set();
   for (const slug of roster) {
     await p.locator(`.member-card[data-slug="${slug}"]`).click();
     await p.waitForSelector('#member-drawer:not([hidden])');
     const nmls = (await text(p, '[data-drawer-nmls]')).match(/\d{5,}/)[0];
+    assert.equal(await p.locator('[data-drawer-nmls] a').getAttribute('href'), `https://www.nmlsconsumeraccess.org/EntityDetails.aspx/INDIVIDUAL/${nmls}`, `${slug}: NMLS Consumer Access link`);
     const apply = p.locator('[data-drawer-apply]');
     assert.ok(await apply.isVisible(), `${slug}: Apply link shown`);
     assert.equal(await apply.getAttribute('href'), `https://key2nesthomeloans.my1003app.com/${nmls}/register`, `${slug}: Apply link uses their own NMLS`);
     assert.equal(await apply.getAttribute('target'), '_blank'); assert.match(await apply.getAttribute('rel'), /noopener/);
     assert.match(await apply.textContent(), /^Apply with \S+/);
+    assert.ok(await p.locator('#member-drawer a[href^="tel:+1"]').first().isVisible(), `${slug}: click-to-call`);
+    assert.ok(await p.locator('#member-drawer a[href$="@key2nesthomeloans.com"][href^="mailto:"]').first().isVisible(), `${slug}: email`);
     assert.ok(await p.locator('[data-drawer-photo]').evaluate((i) => i.naturalWidth > 0), `${slug}: portrait loads`);
+    if (slug === 'sreenatha') {
+      assert.equal(nmls, '2798284');
+      assert.match(await text(p, '#member-drawer'), /Sreenatha Reddy Middhi[\s\S]*Mortgage Loan Originator/);
+      assert.ok(await p.locator('#member-drawer a[href="tel:+19195253085"]').isVisible());
+      assert.match(await text(p, '#member-drawer a[href="tel:+19195253085"]'), /\+1 \(919\) 525-3085/);
+      assert.ok(await p.locator('#member-drawer a[href="mailto:middhis@key2nesthomeloans.com"]').isVisible());
+      assert.equal(await apply.textContent(), 'Apply with Sreenatha');
+    }
     seen.add(nmls);
     await p.keyboard.press('Escape');
     await p.waitForSelector('#member-drawer', { state: 'hidden' });
   }
-  assert.equal(seen.size, 8, 'eight distinct NMLS IDs');
+  assert.equal(seen.size, 9, 'nine distinct NMLS IDs');
+  await s.ctx.close();
+});
+
+test('digital business cards: every officer — contacts, vCard download, QR code, Apply link', async () => {
+  const s = await open(browser);
+  const p = s.page;
+  const nmlsSeen = new Set();
+  for (const slug of CARD_SLUGS) {
+    const res = await p.goto(BASE + `/team/${slug}`, { waitUntil: 'load' });
+    assert.equal(res.status(), 200, `/team/${slug}`);
+    const name = await text(p, 'h1');
+    const ld = JSON.parse(await p.locator('script[type="application/ld+json"]').first().textContent());
+    assert.equal(ld.name, name, `${slug}: structured data names the officer`);
+    const nmls = ld.identifier.match(/\d{5,}/)[0]; nmlsSeen.add(nmls);
+    assert.equal(await p.locator('a.apply-primary').getAttribute('href'), `https://key2nesthomeloans.my1003app.com/${nmls}/register`, `${slug}: card Apply link`);
+    assert.equal(await p.locator('a[href^="tel:"]').first().getAttribute('href'), 'tel:' + ld.telephone, `${slug}: call`);
+    assert.equal(await p.locator('a[href^="mailto:"]').first().getAttribute('href'), 'mailto:' + ld.email, `${slug}: email`);
+    assert.ok(await p.locator('img').first().evaluate((i) => i.complete && i.naturalWidth > 0), `${slug}: portrait loads`);
+    const vcfHref = await p.locator('a.save').getAttribute('href');
+    assert.equal(vcfHref, `/cards/vcards/${slug}.vcf`);
+    const vcf = await (await p.request.get(BASE + vcfHref)).text();
+    assert.match(vcf, /^BEGIN:VCARD\r\nVERSION:3\.0\r\n/, `${slug}: vCard 3.0 with CRLF lines`);
+    assert.match(vcf, /END:VCARD\r\n$/);
+    assert.ok(vcf.includes(`FN:${name}\r\n`), `${slug}: vCard name`);
+    assert.ok(vcf.includes(`TEL;TYPE=CELL,VOICE:${ld.telephone}\r\n`), `${slug}: vCard phone`);
+    assert.ok(vcf.includes(`EMAIL;TYPE=WORK,INTERNET:${ld.email}\r\n`), `${slug}: vCard email`);
+    assert.ok(vcf.includes(`URL:https://key2nesthomeloans.com/team/${slug}\r\n`), `${slug}: vCard links back to the card`);
+    assert.ok(vcf.includes(`NOTE:NMLS #${nmls} `), `${slug}: vCard NMLS`);
+    const photo = vcf.match(/^PHOTO;ENCODING=b;TYPE=([A-Z]+):/m);
+    if (photo) assert.ok(['JPEG', 'PNG'].includes(photo[1]), `${slug}: vCard photo is JPEG/PNG, which contact apps accept`);
+    for (const ext of ['svg', 'png']) {
+      const qr = await p.request.get(BASE + `/cards/qr/${slug}.${ext}`);
+      assert.equal(qr.status(), 200, `${slug}: QR ${ext}`);
+    }
+  }
+  assert.equal(nmlsSeen.size, CARD_SLUGS.length, 'each card carries its own NMLS ID');
+  // The QR sheet and the card index list every officer.
+  await p.goto(BASE + '/cards/qr-sheet.html', { waitUntil: 'load' });
+  const urls = await p.$$eval('.qr-url', (els) => els.map((e) => e.textContent.trim()));
+  assert.deepEqual([...urls].sort(), CARD_SLUGS.map((x) => `https://key2nesthomeloans.com/team/${x}`).sort());
+  await p.goto(BASE + '/cards/', { waitUntil: 'load' });
+  const listed = await p.$$eval('a[href^="./"] code', (els) => els.map((e) => e.textContent.trim().replace('/', '')));
+  assert.deepEqual([...listed].sort(), [...CARD_SLUGS].sort());
+  await s.ctx.close();
+});
+
+test('licensing directory: 16 states, search by name or code, expand by keyboard', async () => {
+  const s = await open(browser);
+  const p = s.page;
+  await p.goto(BASE + '/licensing-disclaimer', { waitUntil: 'load' });
+  const visible = () => p.$$eval('.licenses details', (ds) => ds.filter((d) => !d.hidden).map((d) => d.dataset.state));
+  const status = () => text(p, '#lookup output');
+  assert.ok(await p.locator('#lookup').isVisible(), 'search is offered when JavaScript runs');
+  assert.equal((await visible()).length, 16); assert.equal(await status(), '16 states');
+  assert.ok((await visible()).includes('IL'), 'Illinois is listed');
+  assert.equal(await p.locator('label[for="state-search"]').count(), 1, 'search field is labelled');
+  await p.fill('#state-search', 'tx');
+  assert.deepEqual(await visible(), ['TX'], 'exact code'); assert.equal(await status(), '1 state');
+  await p.fill('#state-search', 'in');
+  assert.deepEqual(await visible(), ['IN'], 'a code wins over a name fragment');
+  await p.fill('#state-search', 'carolina');
+  assert.deepEqual(await visible(), ['SC'], 'name fragment');
+  await p.fill('#state-search', 'ARIZONA');
+  assert.deepEqual(await visible(), ['AZ'], 'case-insensitive');
+  await p.fill('#state-search', 'zz');
+  assert.deepEqual(await visible(), []); assert.match(await status(), /No match/);
+  await p.fill('#state-search', '');
+  assert.equal((await visible()).length, 16, 'clearing the search restores every state');
+  // Expand and collapse with the keyboard.
+  const az = p.locator('#license-az');
+  await az.locator('summary').focus();
+  await p.keyboard.press('Enter');
+  assert.equal(await az.evaluate((d) => d.open), true, 'Enter expands');
+  assert.ok(await az.locator('.record').isVisible());
+  assert.match(await text(p, '#license-az .record'), /BK-2018389[\s\S]*BK-BR-2018390[\s\S]*21610 W Hillcrest Blvd, Buckeye, AZ 85396[\s\S]*2120 Prairie Dr, #903, Prosper, TX 75078/);
+  await p.keyboard.press('Enter');
+  assert.equal(await az.evaluate((d) => d.open), false, 'Enter collapses');
+  // Every record carries the corporate address, a regulator link and a phone link.
+  const recs = await p.$$eval('.licenses details', (ds) => ds.map((d) => ({ s: d.dataset.state, t: d.textContent, reg: d.querySelector('.record > div:last-child a[href^="https://"]')?.href, tel: !!d.querySelector('a[href^="tel:+1"]') })));
+  recs.forEach((r) => { assert.match(r.t, /2120 Prairie Dr, #903, Prosper, TX 75078/, r.s); assert.ok(r.reg, `${r.s}: regulator link`); assert.ok(r.tel, `${r.s}: regulator phone`); });
   await s.ctx.close();
 });
 

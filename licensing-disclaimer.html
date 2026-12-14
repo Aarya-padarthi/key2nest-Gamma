@@ -13,7 +13,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0B1A2E" />
-  <meta name="description" content="Key2Nest Home Loans Licensing Disclaimer — Arizona licensing information. NMLS #2819804." />
+  <meta name="description" content="Key2Nest Home Loans Licensing Disclaimer — State licensing details and regulator contacts for all 16 states. NMLS #2819804." />
   <meta name="robots" content="index, follow" />
   <title>Licensing Disclaimer — Key2Nest</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
@@ -21,7 +21,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.key2nesthomeloans.com/licensing-disclaimer" />
   <meta property="og:title" content="Licensing Disclaimer — Key2Nest Home Loans" />
-  <meta property="og:description" content="Key2Nest Home Loans Licensing Disclaimer — Arizona licensing information. NMLS #2819804." />
+  <meta property="og:description" content="Key2Nest Home Loans Licensing Disclaimer — State licensing details and regulator contacts for all 16 states. NMLS #2819804." />
   <meta property="og:image" content="https://www.key2nesthomeloans.com/assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -51,6 +51,25 @@
   </script>
   <link rel="stylesheet" href="styles.css?v=rev76" />
   <link rel="stylesheet" href="/assets/tailwind-a.css?v=bd1f521d" />
+  <style>
+    .licenses { margin-top: 1.5rem; }
+    .licenses input { width: 100%; border: 1px solid rgba(var(--brass-rgb),.65); border-radius: .65rem; padding: .72rem 1rem; background: transparent; color: inherit; font: inherit; }
+    .licenses details { border-bottom: 1px solid rgba(var(--brass-rgb),.4); }
+    .licenses summary { display: flex; align-items: center; cursor: pointer; gap: 1rem; padding: 1.1rem .2rem; list-style: none; }
+    .licenses summary::-webkit-details-marker { display: none; }
+    .licenses summary:after { content: '+'; color: var(--gold-text); font-size: 1.5rem; margin-left: auto; }
+    .licenses [open] summary:after { content: '−'; }
+    .licenses summary span { color: var(--gold-text); font-size: .82rem; letter-spacing: .08em; font-weight: 600; min-width: 2ch; }
+    .licenses summary b { font: 500 1.45rem/1.25 'Source Serif 4', serif; }
+    .licenses summary:hover b { color: var(--gold-text); }
+    .licenses :focus-visible { outline: 2px solid var(--gold-text); outline-offset: 3px; }
+    .licenses .record { display: grid; gap: 1.4rem; padding: .35rem .2rem 1.6rem; line-height: 1.55; overflow-wrap: anywhere; }
+    .licenses .record h3 { margin: 0 0 .45rem; font-size: .8rem; font-family: inherit; font-weight: 600; letter-spacing: .09em; color: var(--gold-text); text-transform: uppercase; }
+    .licenses .record p { margin: 0 0 .55rem; }
+    .licenses output { display: block; padding: .6rem 0; color: var(--text-muted); font-size: .92rem; }
+    @media(min-width: 720px) { .licenses .record { grid-template-columns: 1fr 1fr; padding-left: 2.45rem; } }
+    @media print { .licenses form, .licenses #lookup { display: none; } .licenses details::details-content { content-visibility: visible; } }
+  </style>
 </head>
 <body class="bg-navy text-cream font-sans antialiased legal-page">
   <header class="legal-nav">
@@ -76,26 +95,310 @@
       <a href="/" class="legal-back">← Back to Key2Nest</a>
       <p class="eyebrow" style="display:inline-flex">Legal</p>
       <h1 class="legal-h1 font-display">Licensing Disclaimer</h1>
-      <p class="legal-updated">Last updated: September 16, 2026</p>
+      <p class="legal-updated">Last updated: December 14, 2026</p>
 
       <div class="legal-content">
         <p>Key2Nest Home Loans LLC — NMLS <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2819804" target="_blank" rel="noopener">#2819804</a>.</p>
 
-        <h2>Arizona</h2>
-        <p>
-          Mortgage Banker License#: <strong>BK-2018389</strong><br />
-          Mortgage Banker Branch License#: <strong>BK-BR-2018390</strong><br />
-          Mortgage Banker Branch Address: 21610 W Hillcrest Blvd, Buckeye, AZ 85396<br />
-          Approved Name: Key2Nest Home Loans LLC
-        </p>
-        <p>
-          <strong>REGULATOR:</strong><br />
-          Arizona Department of Financial Institutions<br />
-          100 N. 15th Avenue, Suite 261<br />
-          Phoenix, AZ 85007<br />
-          Phone: <a href="tel:+16027712800">(602) 771-2800</a><br />
-          Fax: (602) 381-1225
-        </p>
+        <p>Choose a state to see our licensing information and regulator contacts. For the full license record, visit <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2819804">NMLS Consumer Access</a>.</p>
+        <div class="licenses">
+          <div id="lookup" hidden>
+            <label for="state-search">Find a state</label>
+            <input type="search" id="state-search" placeholder="State name or abbreviation" autocomplete="off" />
+            <output for="state-search" aria-live="polite">16 states</output>
+          </div>
+          <details id="license-al" data-state="AL">
+            <summary><span>AL</span><b>Alabama</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Brokers License #<strong>2819804</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://banking.alabama.gov/bol/">Alabama State Banking Department · Bureau of Loans</a></p>
+                <p>P.O. Box 4600, Montgomery, AL 36103-4600</p>
+                <p>Phone <a href="tel:+13343535961">(334) 353-5961</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-az" data-state="AZ">
+            <summary><span>AZ</span><b>Arizona</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Banker License #<strong>BK-2018389</strong><br />
+                  Mortgage Banker Branch License #<strong>BK-BR-2018390</strong></p>
+                <p><strong>Branch address</strong><br />21610 W Hillcrest Blvd, Buckeye, AZ 85396</p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://difi.az.gov/licensing/mortgage-lending">Arizona Department of Insurance and Financial Institutions</a></p>
+                <p>100 N. 15th Avenue, Suite 261, Phoenix, AZ 85007</p>
+                <p>Phone <a href="tel:+16027712800">(602) 771-2800</a><br />Fax (602) 381-1225</p>
+              </div>
+            </div>
+          </details>
+          <details id="license-ar" data-state="AR">
+            <summary><span>AR</span><b>Arkansas</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Combination Mortgage Banker-Broker-Servicer License #<strong>2819804</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://securities.arkansas.gov/loans/nmls/">Arkansas Securities Department</a></p>
+                <p>1 Commerce Way, Suite 402, Little Rock, AR 72202</p>
+                <p>Phone <a href="tel:+15013249260">(501) 324-9260</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-ca" data-state="CA">
+            <summary><span>CA</span><b>California</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Financing Law License #<strong>60DBO-221739</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://dfpi.ca.gov/">California Department of Financial Protection and Innovation</a></p>
+                <p>651 Bannon Street, Suite 300, Sacramento, CA 95811</p>
+                <p>Phone <a href="tel:+18662752677">(866) 275-2677</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-co" data-state="CO">
+            <summary><span>CO</span><b>Colorado</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company registration</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Company Registration<br /><small>No separate number listed in NMLS.</small></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://dre.colorado.gov/">Colorado Division of Real Estate</a></p>
+                <p>1560 Broadway, Suite 925, Denver, CO 80202</p>
+                <p>Phone <a href="tel:+13038942166">(303) 894-2166</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-ct" data-state="CT">
+            <summary><span>CT</span><b>Connecticut</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Lender License #<strong>ML-2819804</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://portal.ct.gov/DOB/About-DOB/Index-Pages/Contact-the-Department-of-Banking">Connecticut Department of Banking</a></p>
+                <p>280 Trumbull Street, 16th Floor, Hartford, CT 06103</p>
+                <p>Phone <a href="tel:+18602408299">(860) 240-8299</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-fl" data-state="FL">
+            <summary><span>FL</span><b>Florida</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Lender License #<strong>MLD2814</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://flofr.gov/contactus">Florida Office of Financial Regulation</a></p>
+                <p>200 E. Gaines Street, Tallahassee, FL 32399</p>
+                <p>Phone <a href="tel:+18504879687">(850) 487-9687</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-ga" data-state="GA">
+            <summary><span>GA</span><b>Georgia</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Lender License #<strong>2819804</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://dbf.georgia.gov/contact-us">Georgia Department of Banking and Finance</a></p>
+                <p>2990 Brandywine Road, Suite 200, Atlanta, GA 30341</p>
+                <p>Phone <a href="tel:+17709861633">(770) 986-1633</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-il" data-state="IL">
+            <summary><span>IL</span><b>Illinois</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Residential Mortgage License #<strong>MB.6850401</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://idfpr.illinois.gov/contact/idfprcontact.html">Illinois Department of Financial and Professional Regulation</a></p>
+                <p>555 West Monroe Street, 5th Floor, Chicago, IL 60661</p>
+                <p>Phone <a href="tel:+18884734858">(888) 473-4858</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-in" data-state="IN">
+            <summary><span>IN</span><b>Indiana</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Loan Broker License #<strong>2819804</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://securities.sos.in.gov/loan-brokers/">Indiana Secretary of State · Securities Division</a></p>
+                <p>302 West Washington Street, Room E-111, Indianapolis, IN 46204</p>
+                <p>Phone <a href="tel:+13172326681">(317) 232-6681</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-ks" data-state="KS">
+            <summary><span>KS</span><b>Kansas</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Company License #<strong>MC.0027797</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://www.osbckansas.gov/consumer-mortgage-lending/applications-forms/">Kansas Office of the State Bank Commissioner</a></p>
+                <p>700 SW Jackson, Suite 300, Topeka, KS 66603</p>
+                <p>Phone <a href="tel:+17853803939">(785) 380-3939</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-nj" data-state="NJ">
+            <summary><span>NJ</span><b>New Jersey</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Residential Mortgage Lender License<br /><small>No separate number listed in NMLS.</small></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://www.nj.gov/dobi/liclenders.htm">New Jersey Department of Banking and Insurance</a></p>
+                <p>P.O. Box 040, Trenton, NJ 08625</p>
+                <p>Phone <a href="tel:+16092927272">(609) 292-7272</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-ok" data-state="OK">
+            <summary><span>OK</span><b>Oklahoma</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Broker License #<strong>MB018486</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://oklahoma.gov/okdocc/about.html">Oklahoma Department of Consumer Credit</a></p>
+                <p>629 NE 28th Street, Oklahoma City, OK 73105</p>
+                <p>Phone <a href="tel:+14055213653">(405) 521-3653</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-sc" data-state="SC">
+            <summary><span>SC</span><b>South Carolina</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Broker License<br /><small>No separate number listed in NMLS.</small></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://consumer.sc.gov/contact-us">South Carolina Department of Consumer Affairs</a></p>
+                <p>293 Greystone Blvd., Columbia, SC 29210</p>
+                <p>Phone <a href="tel:+18009221594">(800) 922-1594</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-tn" data-state="TN">
+            <summary><span>TN</span><b>Tennessee</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage License #<strong>2819804</strong></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://www.tn.gov/tdfi/contact-us.html">Tennessee Department of Financial Institutions</a></p>
+                <p>312 Rosa L. Parks Avenue, 13th Floor, Nashville, TN 37243</p>
+                <p>Phone <a href="tel:+16157412236">(615) 741-2236</a></p>
+              </div>
+            </div>
+          </details>
+          <details id="license-tx" data-state="TX">
+            <summary><span>TX</span><b>Texas</b></summary>
+            <div class="record">
+              <div>
+                <h3>Company license</h3>
+                <p><strong>Key2Nest Home Loans LLC</strong><br />Company NMLS #2819804</p>
+                <p>Mortgage Company License<br /><small>No separate number listed in NMLS.</small></p>
+                <p><strong>Corporate address</strong><br />2120 Prairie Dr, #903, Prosper, TX 75078</p>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://www.sml.texas.gov/about/contact/">Texas Department of Savings and Mortgage Lending</a></p>
+                <p>2601 N. Lamar Blvd., Suite 201, Austin, TX 78705</p>
+                <p>Phone <a href="tel:+15124751350">(512) 475-1350</a></p>
+              </div>
+            </div>
+          </details>
+        </div>
+        <script>
+          (() => {
+            const lookup = document.getElementById('lookup');
+            const input = lookup.querySelector('input');
+            const rows = [...document.querySelectorAll('.licenses details')];
+            lookup.hidden = false;
+            input.addEventListener('input', () => {
+              const query = input.value.trim().toLowerCase();
+              const exact = rows.find(row => row.dataset.state.toLowerCase() === query);
+              for (const row of rows) {
+                row.hidden = exact ? row !== exact : !row.querySelector('b').textContent.toLowerCase().includes(query);
+              }
+              const count = rows.filter(row => !row.hidden).length;
+              lookup.querySelector('output').textContent = count ? count + (count === 1 ? ' state' : ' states') : 'No match. Try a different state or clear your search.';
+            });
+          })();
+        </script>
       </div>
     </div>
   </main>

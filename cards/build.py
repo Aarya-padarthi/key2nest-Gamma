@@ -144,6 +144,17 @@ PEOPLE = [
         "bio": "Extensive experience across all mortgage types, having closed millions in loans — bringing seasoned execution and broad lender knowledge to every file.",
     },
     {
+        "slug": "sreenatha",
+        "name": "Sreenatha Reddy Middhi",
+        "first": "Sreenatha Reddy", "last": "Middhi",
+        "apply_name": "Sreenatha",
+        "title": "Mortgage Loan Originator",
+        "nmls": "2798284",
+        "photo": "Sreenatha.webp",
+        "phone": "+19195253085", "phone_display": "+1 (919) 525-3085",
+        "email": "middhis@key2nesthomeloans.com",
+    },
+    {
         "slug": "imaad",
         "name": "Imaad Ghouri",
         "first": "Imaad", "last": "Ghouri",
@@ -194,8 +205,20 @@ def build_vcard(p, card_url):
     if photo_path.exists():
         # vCard PHOTO TYPE must match the file — some contact apps reject mismatches.
         ext = photo_path.suffix.lower()
+        data = photo_path.read_bytes()
+        if ext == ".webp":
+            # vCard 3.0 contact apps (iOS Contacts included) expect JPEG/PNG/GIF
+            # photos, so a WebP portrait is re-encoded as JPEG for the card —
+            # same image, format only.
+            import io
+            from PIL import Image
+            img = Image.open(io.BytesIO(data)).convert("RGB")
+            img.thumbnail((600, 600), Image.LANCZOS)
+            buf = io.BytesIO()
+            img.save(buf, "JPEG", quality=86, optimize=True, progressive=True)
+            data, ext = buf.getvalue(), ".jpg"
         photo_type = "PNG" if ext == ".png" else "JPEG"
-        b64 = base64.b64encode(photo_path.read_bytes()).decode("ascii")
+        b64 = base64.b64encode(data).decode("ascii")
         # Fold long base64 per RFC 2426 (75-octet lines, leading space on folds).
         chunks = [b64[i:i + 74] for i in range(0, len(b64), 74)]
         photo_line = f"PHOTO;ENCODING=b;TYPE={photo_type}:" + chunks[0]
@@ -274,6 +297,14 @@ def build_page(p, card_url):
     else:
         eyebrow, role = "", p["title"]
     contact_rows = build_contact_rows(p)
+    apply_link = f'''    <a class="apply apply-primary" href="https://key2nesthomeloans.my1003app.com/{p['nmls']}/register" target="_blank" rel="noopener" data-mlo="{esc(p['slug'])}">
+      <span class="apply-tx">Apply with {esc(p['apply_name'])}</span>
+      <span class="apply-ar" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </span>
+    </a>
+
+''' if p.get('apply_enabled', True) else ''
 
     meta_desc = f"{esc(p['name'])} — {esc(p['title'])} at {esc(COMPANY['name'])}. NMLS #{p['nmls']}. Save contact, call, text, or email directly."
 
@@ -298,7 +329,7 @@ def build_page(p, card_url):
   <meta property="og:type" content="profile" />
   <meta property="og:title" content="{esc(p['name'])} — {esc(COMPANY['name'])}" />
   <meta property="og:description" content="{meta_desc}" />
-  <meta property="og:image" content="{esc(BASE_URL)}/assets/{esc(p['photo'])}" />
+  <meta property="og:image" content="{esc(BASE_URL)}{ASSET_BASE}/assets/{esc(p['photo'])}" />
   <meta property="og:url" content="{esc(card_url)}" />
   <meta name="twitter:card" content="summary" />
 
@@ -315,7 +346,7 @@ def build_page(p, card_url):
     "jobTitle": "{esc(p['title'])}",
     "telephone": "{p['phone']}",
     "email": "{p['email']}",
-    "image": "{esc(BASE_URL)}/assets/{esc(p['photo'])}",
+    "image": "{esc(BASE_URL)}{ASSET_BASE}/assets/{esc(p['photo'])}",
     "url": "{esc(card_url)}",
     "identifier": "NMLS #{p['nmls']}",
     "worksFor": {{
@@ -362,14 +393,7 @@ def build_page(p, card_url):
 {contact_rows}
     </nav>
 
-    <a class="apply apply-primary" href="https://key2nesthomeloans.my1003app.com/{p['nmls']}/register" target="_blank" rel="noopener" data-mlo="{esc(p['slug'])}">
-      <span class="apply-tx">Apply with {esc(p['apply_name'])}</span>
-      <span class="apply-ar" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </span>
-    </a>
-
-    <a class="apply" href="{esc(COMPANY['apply_url'])}" target="_blank" rel="noopener">
+{apply_link}    <a class="apply" href="{esc(COMPANY['apply_url'])}" target="_blank" rel="noopener">
       <span class="apply-tx">Contact</span>
       <span class="apply-ar" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -411,7 +435,7 @@ def main():
         (page_dir / "index.html").write_text(build_page(p, card_url), encoding="utf-8")
 
         # 2) vCard
-        (ROOT / "vcards" / f"{p['slug']}.vcf").write_text(build_vcard(p, card_url), encoding="utf-8")
+        (ROOT / "vcards" / f"{p['slug']}.vcf").write_text(build_vcard(p, card_url), encoding="utf-8", newline="")  # keep CRLF exact on every OS
 
         # 3) QR codes (SVG vector + PNG raster), gold on transparent, high ECC.
         qr = segno.make(card_url, error="h")

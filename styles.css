@@ -3655,12 +3655,14 @@ html[data-theme="light"] .site-nav:is(.is-scrolled, .site-nav-opaque) a[href^="t
 }
 html[data-theme="light"] .site-nav:is(.is-scrolled, .site-nav-opaque) .nav-link:hover { color: #0B1A2E; }
 html[data-theme="light"] .site-nav:is(.is-scrolled, .site-nav-opaque) a[href^="tel"]:hover { color: #8B600A; }
-html[data-theme="light"] .site-nav:is(.is-scrolled, .site-nav-opaque) .theme-toggle {
+html[data-theme="light"] .site-nav:is(.is-scrolled, .site-nav-opaque) .theme-toggle,
+html[data-theme="light"] .legal-nav .theme-toggle {
   color: rgba(11, 26, 46, 0.72);
   border-color: rgba(11, 26, 46, 0.2);
   background: rgba(11, 26, 46, 0.03);
 }
-html[data-theme="light"] .site-nav:is(.is-scrolled, .site-nav-opaque) .theme-toggle:hover {
+html[data-theme="light"] .site-nav:is(.is-scrolled, .site-nav-opaque) .theme-toggle:hover,
+html[data-theme="light"] .legal-nav .theme-toggle:hover {
   color: #8B600A;
   border-color: #8B600A;
 }
