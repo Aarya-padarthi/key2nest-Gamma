@@ -238,7 +238,30 @@ test('state disclosures match the licensed footprint and corporate address', () 
   const page = read('licensing-disclaimer.html');
   const records = [...page.matchAll(/<details [^>]*data-state="([A-Z]{2})">([\s\S]*?)<\/details>/g)];
   assert.deepEqual(records.map(m => m[1]).sort(), [...LICENSED].sort());
+  // Company records from the December 14, 2026 NMLS Consumer Access report.
+  const expected = {
+    AL: ["Mortgage Brokers License", "2819804"],
+    AZ: ["Mortgage Banker License", "BK-2018389"],
+    AR: ["Combination Mortgage Banker-Broker-Servicer License", "2819804"],
+    CA: ["Financing Law License", "60DBO-221739"],
+    CO: ["Mortgage Company Registration", null],
+    CT: ["Mortgage Lender License", "ML-2819804"],
+    FL: ["Mortgage Lender License", "MLD2814"],
+    GA: ["Mortgage Lender License", "2819804"],
+    IL: ["Residential Mortgage License", "MB.6850401"],
+    IN: ["Loan Broker License", "2819804"],
+    KS: ["Mortgage Company License", "MC.0027797"],
+    NJ: ["Residential Mortgage Lender License", null],
+    OK: ["Mortgage Broker License", "MB018486"],
+    SC: ["Mortgage Broker License", null],
+    TN: ["Mortgage License", "2819804"],
+    TX: ["Mortgage Company License", null],
+  };
   for (const [, code, record] of records) {
+    const [title, number] = expected[code];
+    const suffix = number ? ' #<strong>' + number + '</strong>' : '<br /><small>No separate number listed in NMLS.</small>';
+    assert.ok(record.includes('<p>' + title + suffix), code + ' license type and number');
+    assert.ok(record.includes('Company NMLS #2819804'));
     assert.ok(record.includes('<b>' + NAMES[code] + '</b>'));
     assert.ok(record.includes('2120 Prairie Dr, #903, Prosper, TX 75078'));
     assert.match(record, /tel:\+1\d{10}/);
