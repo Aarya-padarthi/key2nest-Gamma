@@ -55,6 +55,9 @@ const open = async (browser, opts = {}) => {
   });
   for (const re of opts.block || []) await ctx.route(re, (r) => r.abort());
   const page = await ctx.newPage();
+  // Remote targets (a deploy preview, production) are reached over the internet:
+  // allow slow page loads there without hiding a real failure locally.
+  if (!server) { page.setDefaultNavigationTimeout(90000); page.setDefaultTimeout(45000); }
   const ignorable = /google-analytics|googletagmanager|ERR_FAILED|ERR_ABORTED|ERR_BLOCKED|favicon|maps\.g|google\.com\/maps|gstatic|Failed to load resource/;
   page.on('pageerror', (e) => state.log.errors.push('pageerror: ' + String(e).slice(0, 300)));
   page.on('console', (m) => {
