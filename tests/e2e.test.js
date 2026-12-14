@@ -64,6 +64,18 @@ const landed = async (page, id) => page.evaluate((id) => {
   const atBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
   return { top: Math.round(top), pad, nav: Math.round(nav), atBottom, y: Math.round(window.scrollY) };
 }, id);
+// Waits until the page has stopped scrolling (no movement for 400 ms), so the
+// landing assertions judge where a navigation ended, not how fast a slow
+// (e.g. software-rendered) engine got there. Gives up after `max` ms.
+const scrollSettled = (page, max = 6000) => page.evaluate((max) => new Promise((resolve) => {
+  const t0 = performance.now(); let last = scrollY; let still = performance.now();
+  const tick = () => {
+    const now = performance.now();
+    if (scrollY !== last) { last = scrollY; still = now; }
+    if (now - still >= 400 || now - t0 >= max) resolve(Math.round(scrollY)); else setTimeout(tick, 50);
+  };
+  setTimeout(tick, 50);
+}), max);
 const assertLanded = (r, label) => {
   assert.ok(r.top >= r.nav - 1, `${label}: heading hidden under the header (${JSON.stringify(r)})`);
   assert.ok(Math.abs(r.top - r.pad) <= 6 || (r.atBottom && r.top > r.pad), `${label}: landed off target (${JSON.stringify(r)})`);
@@ -107,11 +119,16 @@ test('K2N-003: the visitor keeps control — scrolling during load is not undone
   await s.page.waitForTimeout(3200);
   const r = await landed(s.page, 'faq');
   assert.ok(r.top > r.pad + 200, `page snapped back after the visitor scrolled (${JSON.stringify(r)})`);
-  // same-page navigation
-  await s.page.evaluate(() => window.scrollTo(0, 0));
+  // same-page navigation, starting from the top. The reset is instant: with the
+  // site's CSS smooth scrolling a plain scrollTo(0, 0) would start an animation
+  // that the first click below interrupts, so the test would not start where
+  // it says it does.
+  await s.page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  assert.equal(await scrollSettled(s.page), 0, 'reset to the top');
   for (const id of ['calculator', 'faq', 'programs']) {
     await s.page.locator(`#site-nav nav[aria-label="Primary"] a[href="#${id}"]`).first().evaluate((a) => a.click());
-    await s.page.waitForTimeout(1800);
+    await s.page.waitForTimeout(300); // let the smooth scroll start
+    await scrollSettled(s.page);
     assertLanded(await landed(s.page, id), `in-page #${id}`);
   }
   await s.ctx.close();
@@ -710,9 +727,14 @@ test('K2N-020: content is visible without JavaScript, and when main.js or the CD
 
   const ts = await open(browser, { turnstile: 'block' });
   await ts.page.goto(BASE + '/#contact', { waitUntil: 'load' });
+  // Precondition, not a sleep: the (blocked) Turnstile script has actually failed.
+  await ts.page.waitForFunction(() => window.__k2nTs && window.__k2nTs.failed === true, null, { timeout: 15000 });
   await fillContact(ts.page);
-  await ts.page.waitForTimeout(800);
+  assert.deepEqual(await ts.page.$$eval('#f-name, #f-email, #f-phone', (els) => els.map((e) => e.value.length > 0)), [true, true, true], 'contact fields filled');
   await ts.page.click('#contact-form .form-submit');
+  await ts.page.waitForFunction(() => (document.querySelector('#contact-form [data-error-for="turnstile"]')?.textContent || '').trim().length > 0
+    || document.querySelector('#contact-form .is-invalid'), null, { timeout: 5000 }).catch(() => {});
+  assert.deepEqual(await contactErrors(ts.page), { turnstile: await text(ts.page, '#contact-form [data-error-for="turnstile"]') }, 'only the security-check error is shown');
   assert.match(await text(ts.page, '#contact-form [data-error-for="turnstile"]'), /security check could not load/i);
   assert.equal(ts.state.posts.length, 0);
   await ts.ctx.close();
