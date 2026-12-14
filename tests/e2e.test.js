@@ -699,6 +699,10 @@ test('licensing directory: 16 states, search by name or code, expand by keyboard
   await p.fill('#state-search', '');
   assert.equal((await visible()).length, 16, 'clearing the search restores every state');
   // Expand and collapse with the keyboard.
+  const socials = p.locator('.footer-socials a');
+  assert.equal(await socials.count(), 2);
+  assert.ok(await socials.evaluateAll(links => links.every(link =>
+    link.clientWidth >= 44 && link.clientHeight >= 44 && link.querySelector('svg').clientWidth >= 22)));
   const az = p.locator('#license-az');
   await az.locator('summary').focus();
   await p.keyboard.press('Enter');
@@ -708,7 +712,7 @@ test('licensing directory: 16 states, search by name or code, expand by keyboard
   await p.keyboard.press('Enter');
   assert.equal(await az.evaluate((d) => d.open), false, 'Enter collapses');
   const records = await p.$$eval('.licenses .record', rows => rows.map(row => ({
-    address: row.querySelector('div:first-child p:last-child').textContent,
+    address: row.querySelector('.company-fields > div:last-child p').textContent,
     regulator: row.lastElementChild.textContent.trim().replace(/\s+/g, ' '),
     name: row.lastElementChild.querySelector('a[href^="https://"]').textContent,
   })));

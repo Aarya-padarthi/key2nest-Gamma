@@ -2564,31 +2564,36 @@ html[data-theme="light"] .mobile-sublink:focus-visible {
    the simple footers (careers + legal pages). Monochrome outline icons
    so they inherit the current text colour and theme cleanly. */
 .footer-socials {
-  margin-top: 18px;
+  margin-top: 20px;
   padding: 0;
   list-style: none;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
 }
 .footer-socials a {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid var(--hairline-soft);
-  color: var(--text-secondary);
-  transition: color 200ms var(--ease-out), border-color 200ms var(--ease-out);
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--brass-rgb), .55);
+  background: rgba(var(--brass-rgb), .055);
+  color: var(--text-primary);
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
 }
 .footer-socials a:hover,
 .footer-socials a:focus-visible {
+  background: rgba(var(--brass-rgb), .14);
   color: var(--gold-text);
-  border-color: var(--gold-text);
+  border-color: currentColor;
 }
-.footer-socials svg { width: 16px; height: 16px; }
-.footer-socials-center { justify-content: center; margin: 0 0 14px; }
+.footer-socials a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.footer-socials svg { width: 22px; height: 22px; }
+/* Instagram's outline is inset three units on either side of its viewBox. */
+.footer-socials a[href*="instagram.com"] svg { width: 26px; height: 26px; }
+.footer-socials-center { justify-content: center; margin: 0 0 20px; }
 /* .footer-eho-block (the bordered card that used to wrap the EHL mark) was
    removed with the badge redesign — the mark now sits bare on the footer. */
 .footer-eho-title {
