@@ -37,8 +37,8 @@ record.** Either the record is out of date (a licence granted after
 This can only be settled on NMLS Consumer Access. Until then, treat it as a **P0
 compliance blocker**.
 
-A prepared patch that removes Illinois site-wide (15 states, "fifteen") is in
-`illinois-removal.patch`. It has **not** been applied: the founder decides,
+A prepared patch that removes Illinois site-wide (15 states, "fifteen"; 20 files, including the tests) is in
+`illinois-removal.patch`. It applies cleanly on 43fe640, and the static suite plus the homepage/FAQ/map e2e tests pass with it applied. It has **not** been applied: the founder decides,
 based on the NMLS record.
 
 ## Licence type vs. website wording
