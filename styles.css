@@ -675,6 +675,8 @@ html[data-theme="light"] .mobile-sublink:focus-visible {
   inset: 0;
   z-index: 0;
   background: #06111E url("assets/hero-1x.jpg") center 40% / cover no-repeat;
+  /* Same picture, 26% smaller, where WebP is supported; older engines keep the JPEG above. */
+  background-image: image-set(url("assets/hero-1x.webp") type("image/webp"), url("assets/hero-1x.jpg") type("image/jpeg"));
 }
 .hero-video {
   position: absolute;
@@ -4602,10 +4604,14 @@ html[data-theme="light"] .ehl-mark-light { display: block; }
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  transition: filter 320ms var(--ease-out), transform 500ms var(--ease-luxe);
+  transition: transform 500ms var(--ease-luxe);
 }
+/* The grayscale fade lives on the frame and the zoom on the photo: animating
+   filter and transform together on one image crashes WebKit's renderer
+   (reproduced in Playwright WebKit 26.6 after 1–2 hovers). Same look. */
+.member-card-photo-wrap { transition: filter 320ms var(--ease-out); }
+.member-card:hover .member-card-photo-wrap { filter: grayscale(1); }
 .member-card:hover .member-card-photo {
-  filter: grayscale(1);
   transform: scale(1.03);
 }
 
@@ -6148,3 +6154,15 @@ html[data-theme="light"] .section-contact .contact-card-label { color: rgba(11, 
 
 /* Stand-alone text links get a 24px-tall hit area (WCAG 2.5.8 target size). */
 .link-target { display: inline-block; padding-block: 4px; min-height: 24px; }
+
+/* Careers: shown only when the application endpoint's health check fails. */
+.careers-endpoint-notice {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(var(--brass-rgb), 0.45);
+  border-radius: 10px;
+  background: rgba(var(--brass-rgb), 0.08);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.careers-endpoint-notice[hidden] { display: none; }

@@ -15,6 +15,9 @@
   <meta name="theme-color" content="#0B1A2E" />
   <meta name="description" content="Careers at Key2Nest Home Loans — open mortgage loan originator roles across Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Florida, Georgia, Illinois, Indiana, Kansas, New Jersey, Oklahoma, South Carolina, Tennessee, and Texas. Remote-friendly, founder-led, NMLS #2819804." />
   <meta name="robots" content="index, follow" />
+  <!-- Careers Apps Script web app (/exec). The ONE place to change it: both the
+       quick-interest form and the full application read this tag. -->
+  <meta name="k2n-careers-endpoint" content="https://script.google.com/macros/s/AKfycbzYJ7nsKdWAEm_Pn0qjowMYxfo__lxgXyQTJ5X-u-NFXwyrdSDcKdalTYcIxqmmBvo-mg/exec" />
   <title>Careers — Key2Nest Home Loans</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="canonical" href="https://www.key2nesthomeloans.com/careers" />
@@ -357,6 +360,7 @@
               <div class="careers-interest-success" hidden role="status" aria-live="polite">
                 <p><strong>Thanks — we'll reach out within one business day.</strong></p>
               </div>
+              <p class="careers-endpoint-notice" hidden role="status">Online submissions are temporarily unavailable. Please email a short note to <a href="mailto:admin@key2nesthomeloans.com" class="link-brass">admin@key2nesthomeloans.com</a> or call <a href="tel:+19725652199" class="link-brass">+1&nbsp;(972)&nbsp;565-2199</a> — we read every message.</p>
               <div class="careers-interest-failure" hidden role="alert">
                 <p>Couldn't send that. Please email <a href="mailto:admin@key2nesthomeloans.com" class="link-brass">admin@key2nesthomeloans.com</a> or call <a href="tel:+19725652199" class="link-brass">+1&nbsp;(972)&nbsp;565-2199</a>.</p>
               </div>
@@ -677,6 +681,7 @@
         <p class="careers-sub">Attach your resume and tell us about yourself — we review every application.</p>
 
         <form id="careers-form" class="contact-form" method="POST" novalidate>
+          <p class="careers-endpoint-notice" hidden role="status">Online submissions are temporarily unavailable. Please email your résumé to <a href="mailto:admin@key2nesthomeloans.com" class="link-brass">admin@key2nesthomeloans.com</a> or call <a href="tel:+19725652199" class="link-brass">+1&nbsp;(972)&nbsp;565-2199</a> — we read every message.</p>
           <div class="form-row">
             <label for="c-name" class="form-label">Full Name <span class="form-req">*</span></label>
             <input type="text" id="c-name" name="name" required autocomplete="name" class="form-input" placeholder="Your name" aria-describedby="cerr-name" />
@@ -818,10 +823,8 @@
       'use strict';
       const form = document.getElementById('careers-interest-form');
       if (!form) return;
-      // Same /exec URL careers.js posts to. Keeping it inline (rather than
-      // sharing with careers.js) so this handler is self-contained; a change
-      // of endpoint needs to be mirrored in careers.js and here.
-      const CAREERS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYJ7nsKdWAEm_Pn0qjowMYxfo__lxgXyQTJ5X-u-NFXwyrdSDcKdalTYcIxqmmBvo-mg/exec';
+      // Same /exec URL careers.js posts to, read from the <meta> tag in <head>.
+      const CAREERS_ENDPOINT = document.querySelector('meta[name="k2n-careers-endpoint"]')?.content || '';
       const TURNSTILE_SITE_KEY = '0x4AAAAAADvDb65eLmlL1DhS';
 
       let tsToken = '';

@@ -11,7 +11,39 @@
   /* Paste the /exec URL of the deployed careers Apps Script here.
      Until it is set, submissions show the failure message with the
      email fallback instead of pretending to succeed. */
-  const CAREERS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYJ7nsKdWAEm_Pn0qjowMYxfo__lxgXyQTJ5X-u-NFXwyrdSDcKdalTYcIxqmmBvo-mg/exec';
+  // Read from <meta name="k2n-careers-endpoint"> in careers.html (single source).
+  const CAREERS_ENDPOINT = document.querySelector('meta[name="k2n-careers-endpoint"]')?.content || '';
+
+  /* Health check: GET the web app's doGet(). If it does not answer
+     {"ok":true}, tell visitors before they fill in a form — with the email
+     route — instead of only after they press Send. Submitting stays possible
+     (a slow or flaky check must never lock anyone out). Runs once, lazily. */
+  let healthPromise = null;
+  const checkEndpoint = () => {
+    if (healthPromise) return healthPromise;
+    healthPromise = (async () => {
+      if (!CAREERS_ENDPOINT) return false;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const res = await fetch(CAREERS_ENDPOINT, { method: 'GET', signal: ctrl.signal });
+        const out = await res.json();
+        return !!(out && out.ok === true);
+      } catch (e) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    })().then((ok) => {
+      document.querySelectorAll('.careers-endpoint-notice').forEach((n) => { n.hidden = ok; });
+      return ok;
+    });
+    return healthPromise;
+  };
+  window.K2NCareersHealth = checkEndpoint;
+  const interestForm = document.getElementById('careers-interest-form');
+  interestForm?.addEventListener('focusin', checkEndpoint, { once: true });
+
 
   const TURNSTILE_SITE_KEY = '0x4AAAAAADvDb65eLmlL1DhS';
   const MAX_RESUME_BYTES = 5 * 1024 * 1024;
@@ -63,6 +95,7 @@
     roleNameEls.forEach((el) => { if (el) el.textContent = role; });
     applyPanel.querySelectorAll('.form-success, .form-failure, .form-duplicate').forEach((b) => { b.hidden = true; });
     applyPanel.hidden = false;
+    checkEndpoint();
     formRevealed = true;
     if (window.__k2nTs && window.__k2nTs.ready) window.__k2nTsRender();
     applyPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

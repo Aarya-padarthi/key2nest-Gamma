@@ -742,4 +742,92 @@ test('theme: toggle switches, persists across pages and reloads', async () => {
   await s.ctx.close();
 });
 
+test('careers: endpoint health check shows a fallback notice only when the endpoint is down', async () => {
+  for (const [mode, expectVisible] of [[{ kind: 'abort' }, true], [{ kind: 'html' }, true], [{ kind: 'json', body: { ok: false } }, true], [{ kind: 'json', body: { ok: true, service: 'key2nest-careers' } }, false]]) {
+    const s = await open(browser, {});
+    s.state.endpoint = mode;
+    await s.page.goto(BASE + '/careers', { waitUntil: 'domcontentloaded' });
+    const ok = await s.page.evaluate(() => window.K2NCareersHealth());
+    assert.equal(ok, !expectVisible, `health result for ${JSON.stringify(mode)}`);
+    const shown = await s.page.$$eval('.careers-endpoint-notice', (els) => els.map((e) => !e.hidden));
+    assert.ok(shown.length >= 2, 'notice present in both careers forms');
+    assert.ok(shown.every((v) => v === expectVisible), `notice visibility for ${JSON.stringify(mode)}`);
+    assert.equal(s.state.gets.length, 1, 'exactly one health GET');
+    assert.equal(s.state.posts.length, 0, 'no POST');
+    await s.ctx.close();
+  }
+});
+
+test('reviews feed: success, failure, malformed and partial feeds never fabricate figures', async () => {
+  const FEED = 'https://script.google.com/macros/s/TEST_FEED/exec';
+  const cases = [
+    ['valid', { kind: 'json', body: { averageRating: 4.9, totalReviewCount: 57, reviews: [
+      { id: 'a', name: 'Test Reviewer', stars: 5, date: '2026-11-02T10:00:00Z', text: 'Feed review text one.', reply: null },
+      { id: 'b', name: 'Second Reviewer', stars: 4, date: 'yesterday', text: 'Feed review text two.' }] } },
+      { count: '57', score: '4.9', source: 'feed', wallHas: 'Feed review text one.' }],
+    ['unreachable', { kind: 'abort' }, { count: '42', score: '5.0', source: 'fallback', wallHas: null }],
+    ['server error', { kind: 'html' }, { count: '42', score: '5.0', source: 'fallback', wallHas: null }],
+    ['malformed', { kind: 'json', body: { reviews: 'nope', totalReviewCount: 'lots' } }, { count: '42', score: '5.0', source: 'fallback', wallHas: null }],
+    ['no stated count', { kind: 'json', body: { reviews: [{ name: 'Only One', text: 'Just one review.' }] } },
+      { count: '42', score: '5.0', source: 'feed', wallHas: 'Just one review.' }],
+    ['count below returned reviews', { kind: 'json', body: { totalReviewCount: 1, averageRating: 9, reviews: [{ name: 'A', text: 'x' }, { name: 'B', text: 'y' }] } },
+      { count: '42', score: '5.0', source: 'feed', wallHas: null }],
+  ];
+  for (const [label, mode, want] of cases) {
+    const s = await open(browser, {});
+    s.state.endpoint = mode;
+    await s.ctx.route(new RegExp('/reviews$'), async (r) => {
+      const res = await r.fetch();
+      const body = (await res.text()).replace('</head>', `<meta name="k2n-reviews-feed" content="${FEED}"></head>`);
+      return r.fulfill({ response: res, body });
+    });
+    await s.page.goto(BASE + '/reviews', { waitUntil: 'load' });
+    await s.page.waitForFunction(() => /^(feed|fallback)$/.test(document.documentElement.getAttribute('data-reviews-source') || ''), null, { timeout: 15000 });
+    const got = await s.page.evaluate(() => ({
+      count: document.querySelector('[data-reviews-count]').textContent.trim(),
+      score: document.querySelector('[data-reviews-score]').textContent.trim(),
+      source: document.documentElement.getAttribute('data-reviews-source'),
+      wall: document.querySelector('[data-reviews-wall]').textContent,
+      cards: document.querySelectorAll('[data-reviews-wall] .testimonial-card').length,
+    }));
+    assert.equal(got.count, want.count, `${label}: count`);
+    assert.equal(got.score, want.score, `${label}: score`);
+    assert.equal(got.source, want.source, `${label}: source`);
+    if (want.wallHas) assert.ok(got.wall.includes(want.wallHas), `${label}: live review rendered`);
+    assert.ok(got.cards >= 1, `${label}: wall never empty`);
+    assert.ok(!/ago\b/.test(got.wall), `${label}: no relative dates`);
+    await s.ctx.close();
+  }
+  // No feed configured (production default): static list, figures untouched, no request made.
+  const s = await open(browser, {});
+  await s.page.goto(BASE + '/reviews', { waitUntil: 'load' });
+  assert.equal(await s.page.getAttribute('html', 'data-reviews-source'), 'static');
+  assert.equal(s.state.gets.length + s.state.posts.length, 0, 'no feed request when unconfigured');
+  await s.ctx.close();
+});
+
+test('hover effects never crash the renderer (team photos, licence map)', async () => {
+  // Regression: animating filter + transform together on the team photos
+  // crashed WebKit within 1–2 hovers.
+  for (const [path, sel] of [['/team', '.member-card'], ['/#states', '.state-shape.is-licensed'], ['/#founders', '.team-card']]) {
+    const s = await open(browser);
+    let crashed = false;
+    s.page.on('crash', () => { crashed = true; });
+    await s.page.goto(BASE + path, { waitUntil: 'load' });
+    await s.page.waitForSelector(sel, { state: 'attached' });
+    const els = await s.page.$$(sel);
+    assert.ok(els.length > 0, `${path}: ${sel} present`);
+    for (let round = 0; round < 2 && !crashed; round++) {
+      for (const el of els.slice(0, 16)) {
+        if (crashed) break;
+        await el.hover({ timeout: 5000, force: true }).catch(() => {});
+        await s.page.waitForTimeout(120);
+      }
+    }
+    assert.equal(crashed, false, `${path}: renderer crashed while hovering ${sel}`);
+    assert.ok(await s.page.evaluate(() => document.readyState === 'complete'), `${path}: page alive`);
+    await s.ctx.close();
+  }
+});
+
 test(`engine under test: ${BROWSER}`, () => {});

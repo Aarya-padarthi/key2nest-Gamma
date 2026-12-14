@@ -35,11 +35,17 @@ const open = async (browser, opts = {}) => {
     javaScriptEnabled: opts.js !== false,
     reducedMotion: opts.reducedMotion ? 'reduce' : 'no-preference',
     colorScheme: opts.theme === 'light' ? 'light' : 'dark',
+    // Firefox and WebKit keep their own certificate stores and do not trust a
+    // TLS-intercepting egress proxy's CA (sandboxed CI). Only in that case,
+    // accept the proxy's certificate so CDN scripts load as they do for users.
+    ignoreHTTPSErrors: BROWSER !== 'chromium' && !!(process.env.HTTPS_PROXY || process.env.https_proxy),
   });
-  const state = { posts: [], endpoint: { kind: 'abort' }, turnstileRequests: 0, log: { errors: [], failed: [], bad: [] } };
+  const state = { posts: [], gets: [], endpoint: { kind: 'abort' }, turnstileRequests: 0, log: { errors: [], failed: [], bad: [] } };
   await ctx.route(/google-analytics\.com|googletagmanager\.com/, (r) => r.abort());
   await ctx.route(/script\.google\.com|script\.googleusercontent\.com/, async (r) => {
-    state.posts.push({ url: r.request().url(), method: r.request().method(), body: r.request().postData() });
+    const req = { url: r.request().url(), method: r.request().method(), body: r.request().postData() };
+    // Submissions (POST) and health checks / feeds (GET) are recorded apart.
+    (req.method === 'GET' ? state.gets : state.posts).push(req);
     const m = state.endpoint;
     if (m.kind === 'abort') return r.abort();
     if (m.kind === 'hang') return; // never answered

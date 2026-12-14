@@ -279,14 +279,21 @@
   /* ------------------- Hero video ------------------- */
   const video = document.getElementById('hero-video');
   if (video && !reduced && !isMobile && !saveData) {
-    const source = document.createElement('source');
-    source.src = 'assets/home_hero.mp4';
-    source.type = 'video/mp4';
-    video.appendChild(source);
-    video.load();
-    video.addEventListener('canplay', () => {
-      video.play().then(() => video.classList.add('is-ready')).catch(() => {});
-    }, { once: true });
+    // The 6 MB video starts downloading only after the page has loaded, so it
+    // never competes with fonts, scripts and the still hero image (which
+    // stays visible underneath until the video can play).
+    const startVideo = () => {
+      const source = document.createElement('source');
+      source.src = 'assets/home_hero.mp4';
+      source.type = 'video/mp4';
+      video.appendChild(source);
+      video.load();
+      video.addEventListener('canplay', () => {
+        video.play().then(() => video.classList.add('is-ready')).catch(() => {});
+      }, { once: true });
+    };
+    if (document.readyState === 'complete') setTimeout(startVideo, 0);
+    else window.addEventListener('load', () => setTimeout(startVideo, 0), { once: true });
   }
 
   /* ------------------- GSAP animations -------------------

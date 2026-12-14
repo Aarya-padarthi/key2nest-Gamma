@@ -36,6 +36,7 @@
 /cards/README.md          /404.html   404!
 /brand/*                  /404.html   404!
 /tests/*                  /404.html   404!
+/docs/*                  /404.html   404!
 /package.json             /404.html   404!
 /package-lock.json        /404.html   404!
 /_redirects               /404.html   404!
