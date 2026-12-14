@@ -462,6 +462,19 @@
           image: 'assets/Sreedhar.jpeg?v=1',
           bio: 'Seasoned across both residential and commercial financing, including builders working through shifting market conditions. Known for quick, accurate guidance when timing matters most.',
         },
+        {
+          slug: 'sreenatha',
+          firstName: 'Sreenatha',
+          lastName: 'Middhi',
+          displayName: 'Sreenatha Reddy Middhi',
+          title: 'Mortgage Loan Originator',
+          nmls: '2798284',
+          phone: '+19195253085',
+          phoneDisplay: '+1 (919) 525-3085',
+          email: 'middhis@key2nesthomeloans.com',
+          image: 'cards/assets/Sreenatha.webp',
+          applyEnabled: false,
+        },
       ];
 
       // Sort A→Z by lastName, case-insensitive, with deterministic tie-break.
@@ -550,10 +563,9 @@
         contactEl.innerHTML = rows.join('');
 
         /* Personal application link — the same per-officer ARIVE address the
-           homepage founder cards use (…/<NMLS>/register). Only shown when the
-           member has an NMLS ID, so nobody is ever sent to a broken URL. */
+           homepage founder cards use (…/<NMLS>/register). Hide until the officer destination is confirmed. */
         if (applyEl) {
-          if (m.nmls && /^\d{5,}$/.test(m.nmls)) {
+          if (m.applyEnabled !== false && m.nmls && /^\d{5,}$/.test(m.nmls)) {
             // Same short names the homepage founder cards use.
             const first = ({ vivek: 'Vivek', lakshmi: 'Lakshmi', rj: 'RJ' })[m.slug] || m.firstName;
             applyEl.href = `https://key2nesthomeloans.my1003app.com/${m.nmls}/register`;
@@ -565,6 +577,8 @@
             applyEl.hidden = false;
           } else {
             applyEl.hidden = true;
+            applyEl.removeAttribute('href');
+            applyEl.onclick = null;
           }
         }
       };

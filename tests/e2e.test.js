@@ -10,7 +10,7 @@ test.before(async () => { ({ browser, BASE } = await start()); });
 test.after(async () => { await stop(browser); });
 
 const PAGES = ['/', '/team', '/careers', '/reviews', '/privacy', '/terms', '/accessibility', '/licensing-disclaimer'];
-const CARD_SLUGS = ['vivek', 'naveen', 'sreedhar', 'lakshmi', 'rj', 'sindhura', 'sridhar', 'imaad'];
+const CARD_SLUGS = ['vivek', 'naveen', 'sreedhar', 'lakshmi', 'rj', 'sindhura', 'sridhar', 'imaad', 'sreenatha'];
 const ANCHORS = ['programs', 'states', 'calculator', 'process', 'testimonials', 'founders', 'faq', 'contact'];
 const num = (s) => parseFloat(String(s).replace(/[^\d.-]/g, ''));
 const text = (page, sel) => page.locator(sel).first().textContent().then((t) => t.trim());
@@ -577,7 +577,7 @@ test('careers application: role panel, résumé rules, success / duplicate / fai
 });
 
 // ---------------------------------------------------------------------------
-test('K2N-016: every loan officer has a personal Apply link (homepage cards and team drawer)', async () => {
+test('K2N-016: team contacts and verified officer Apply links', async () => {
   const s = await open(browser);
   const p = s.page;
   await p.goto(BASE + '/#founders', { waitUntil: 'load' });
@@ -590,23 +590,31 @@ test('K2N-016: every loan officer has a personal Apply link (homepage cards and 
 
   await p.goto(BASE + '/team', { waitUntil: 'load' });
   const roster = await p.evaluate(() => [...document.querySelectorAll('.member-card')].map((c) => c.dataset.slug));
-  assert.equal(roster.length, 8);
+  assert.equal(roster.length, 9);
   const seen = new Set();
   for (const slug of roster) {
     await p.locator(`.member-card[data-slug="${slug}"]`).click();
     await p.waitForSelector('#member-drawer:not([hidden])');
     const nmls = (await text(p, '[data-drawer-nmls]')).match(/\d{5,}/)[0];
     const apply = p.locator('[data-drawer-apply]');
-    assert.ok(await apply.isVisible(), `${slug}: Apply link shown`);
-    assert.equal(await apply.getAttribute('href'), `https://key2nesthomeloans.my1003app.com/${nmls}/register`, `${slug}: Apply link uses their own NMLS`);
-    assert.equal(await apply.getAttribute('target'), '_blank'); assert.match(await apply.getAttribute('rel'), /noopener/);
-    assert.match(await apply.textContent(), /^Apply with \S+/);
+    if (slug === 'sreenatha') {
+      assert.equal(nmls, '2798284');
+      assert.ok(await apply.isHidden());
+      assert.equal(await apply.getAttribute('href'), null);
+      assert.ok(await p.locator('#member-drawer a[href="tel:+19195253085"]').isVisible());
+      assert.ok(await p.locator('#member-drawer a[href="mailto:middhis@key2nesthomeloans.com"]').isVisible());
+    } else {
+      assert.ok(await apply.isVisible(), `${slug}: Apply link shown`);
+      assert.equal(await apply.getAttribute('href'), `https://key2nesthomeloans.my1003app.com/${nmls}/register`, `${slug}: Apply link uses their own NMLS`);
+      assert.equal(await apply.getAttribute('target'), '_blank'); assert.match(await apply.getAttribute('rel'), /noopener/);
+      assert.match(await apply.textContent(), /^Apply with \S+/);
+    }
     assert.ok(await p.locator('[data-drawer-photo]').evaluate((i) => i.naturalWidth > 0), `${slug}: portrait loads`);
     seen.add(nmls);
     await p.keyboard.press('Escape');
     await p.waitForSelector('#member-drawer', { state: 'hidden' });
   }
-  assert.equal(seen.size, 8, 'eight distinct NMLS IDs');
+  assert.equal(seen.size, 9, 'nine distinct NMLS IDs');
   await s.ctx.close();
 });
 

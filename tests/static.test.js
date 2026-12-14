@@ -220,7 +220,7 @@ test('validation rules are the same in main.js and careers.js', () => {
   assert.equal(body(main), body(careers), 'isValidPhone');
 });
 
-test('team roster: every member has an NMLS ID, so every Apply link is real', () => {
+test('team roster: each member has a unique NMLS ID and a contact card', () => {
   const html = read('team.html');
   const block = html.slice(html.indexOf('const members = ['), html.indexOf('// Sort A→Z'));
   const slugs = [...block.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
@@ -232,4 +232,16 @@ test('team roster: every member has an NMLS ID, so every Apply link is real', ()
   const home = read('index.html');
   const homeIds = [...home.matchAll(/INDIVIDUAL\/(\d+)/g)].map((m) => m[1]);
   [...new Set(homeIds)].forEach((id) => assert.ok(nmls.includes(id), `homepage NMLS ${id} is on the team roster`));
+});
+
+test('state disclosures match the licensed footprint and corporate address', () => {
+  const page = read('licensing-disclaimer.html');
+  const records = [...page.matchAll(/<details [^>]*data-state="([A-Z]{2})">([\s\S]*?)<\/details>/g)];
+  assert.deepEqual(records.map(m => m[1]).sort(), [...LICENSED].sort());
+  for (const [, code, record] of records) {
+    assert.ok(record.includes('<b>' + NAMES[code] + '</b>'));
+    assert.ok(record.includes('2120 Prairie Dr, #903, Prosper, TX 75078'));
+    assert.match(record, /tel:\+1\d{10}/);
+  }
+  assert.match(page, /BK-BR-2018390/);
 });
