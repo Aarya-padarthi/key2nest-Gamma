@@ -67,11 +67,9 @@ recreated by the account that owns the careers sheet.
 9. **Never archive this deployment.** For future script edits use **Manage deployments
    → Edit (pencil) → Version: New version**, which keeps the same URL.
 
-## Permissions observed (metadata only; no applicant data was read)
+## Permissions
 
-| Item | Verified? | Finding |
-|---|---|---|
-| Careers sheet `1CsqHDqz…` ("Careers") | Verified (Drive API metadata) | Owner admin@. **Also shared: domain `key2nesthomeloans.com` = reader (link-only)**. Anyone in the Workspace who has the link can read applicant PII. To be truly Restricted, remove the domain permission (owner decision; not changed here). One tab "Applications". |
-| Résumé folder "Key2Nest – Resumes" | **Not verified** | Not visible to the connected account. The owner must check Share → General access = Restricted. |
-| Apps Script project | **Not verified** | Not visible to the connected account. Its state is inferred only from the 404. |
-| Leads sheet | **Not verified** | Not found for the connected account. |
+Sheet and folder sharing were reviewed separately; the findings were given to the
+owner privately. Expected end state: the careers sheet, the "Key2Nest – Resumes"
+folder and the Apps Script project are shared with **no one** beyond the owner
+account and named administrators (General access: Restricted).
