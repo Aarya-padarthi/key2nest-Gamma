@@ -64,17 +64,18 @@ const landed = async (page, id) => page.evaluate((id) => {
   const atBottom = Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight - 2;
   return { top: Math.round(top), pad, nav: Math.round(nav), atBottom, y: Math.round(window.scrollY) };
 }, id);
-// Waits until the page has stopped scrolling (no movement for 400 ms), so the
-// landing assertions judge where a navigation ended, not how fast a slow
-// (e.g. software-rendered) engine got there. Gives up after `max` ms.
-const scrollSettled = (page, max = 6000) => page.evaluate((max) => new Promise((resolve) => {
-  const t0 = performance.now(); let last = scrollY; let still = performance.now();
-  const tick = () => {
-    const now = performance.now();
-    if (scrollY !== last) { last = scrollY; still = now; }
-    if (now - still >= 400 || now - t0 >= max) resolve(Math.round(scrollY)); else setTimeout(tick, 50);
+// Waits until the page has stopped scrolling, so the landing assertions judge
+// where a navigation ended, not how fast a slow engine got there. "Stopped"
+// means the position held for at least 400 ms AND 12 consecutive animation
+// frames: one long (main-thread-blocked) frame mid-scroll can last 400 ms+, so
+// time alone could mistake a pause for the end. Gives up after `max` ms.
+const scrollSettled = (page, max = 8000) => page.evaluate((max) => new Promise((resolve) => {
+  const t0 = performance.now(); let last = scrollY; let since = t0; let frames = 0;
+  const tick = (now) => {
+    if (scrollY !== last) { last = scrollY; since = now; frames = 0; } else frames += 1;
+    if ((now - since >= 400 && frames >= 12) || now - t0 >= max) resolve(Math.round(scrollY)); else requestAnimationFrame(tick);
   };
-  setTimeout(tick, 50);
+  requestAnimationFrame(tick);
 }), max);
 const assertLanded = (r, label) => {
   assert.ok(r.top >= r.nav - 1, `${label}: heading hidden under the header (${JSON.stringify(r)})`);
@@ -543,6 +544,11 @@ test('K2N-015: careers interest form names the field that is wrong', async () =>
   await s.ctx.close();
 });
 
+// Submits the careers form once any scroll has finished. A failed submit
+// focuses the first invalid field, which smooth-scrolls the page; clicking
+// during that scroll can land on whatever is passing under the pointer.
+const submitCareers = async (p) => { await scrollSettled(p); await p.click('#careers-form [type=submit]'); };
+
 test('careers application: role panel, résumé rules, success / duplicate / failure (endpoint mocked)', async () => {
   const s = await open(browser);
   const p = s.page;
@@ -554,12 +560,12 @@ test('careers application: role panel, résumé rules, success / duplicate / fai
   await p.waitForSelector('#careers-form');
   assert.equal(await p.inputValue('#c-role'), roles[1]);
   await p.waitForSelector('#turnstile-careers div');
-  await p.click('#careers-form [type=submit]');
+  await submitCareers(p);
   assert.equal(s.state.posts.length, 0, 'empty application is not sent');
   await p.fill('#c-name', 'QA Regression'); await p.fill('#c-email', 'qa-regression@example.com');
   await p.fill('#c-phone', '(469) 555-0100'); await p.fill('#c-location', 'Dallas, TX');
   await p.setInputFiles('#c-resume', { name: 'malware.exe', mimeType: 'application/octet-stream', buffer: Buffer.from('x') });
-  await p.click('#careers-form [type=submit]');
+  await submitCareers(p);
   assert.match(await text(p, '#careers-form [data-error-for="resume"]'), /PDF|Word/i);
   assert.equal(s.state.posts.length, 0);
   const pdf = { name: 'resume.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 test') };
@@ -567,7 +573,7 @@ test('careers application: role panel, résumé rules, success / duplicate / fai
     s.setEndpoint(mode);
     await p.setInputFiles('#c-resume', pdf);
     await p.waitForTimeout(150);
-    await p.click('#careers-form [type=submit]');
+    await submitCareers(p);
     await p.waitForSelector(`#careers-form ${sel}:not([hidden])`);
   }
   const sent = JSON.parse(s.state.posts[s.state.posts.length - 1].body);
