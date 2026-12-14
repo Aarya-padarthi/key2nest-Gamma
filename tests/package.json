@@ -1,0 +1,15 @@
+{
+  "name": "key2nest-regression-tests",
+  "private": true,
+  "description": "Regression suite for the Key2Nest site. Not part of the published site (see _redirects).",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 .",
+    "test:unit": "node --test calc.unit.test.js static.test.js",
+    "test:e2e": "node --test --test-concurrency=1 e2e.test.js",
+    "serve": "node server.js 4173"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.0",
+    "playwright": "^1.48.0"
+  }
+}
