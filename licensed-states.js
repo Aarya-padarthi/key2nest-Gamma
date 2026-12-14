@@ -186,8 +186,8 @@
     }
   };
   var showTip = function (code, x, y) {
-    tip.innerHTML = '<strong>' + NAMES[code] + '</strong><span>' +
-      (isLicensed[code] ? 'Licensed' : 'Not yet licensed') + '</span>';
+    tip.innerHTML = '<strong>' + NAMES[code] + '</strong>' +
+      (isLicensed[code] ? '<span>Licensed</span>' : '');
     tip.classList.toggle('is-licensed', !!isLicensed[code]);
     tip.hidden = false;
     var r = mount.getBoundingClientRect();

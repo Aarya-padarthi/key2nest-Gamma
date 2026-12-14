@@ -999,6 +999,26 @@ html[data-theme="light"] .mobile-sublink:focus-visible {
   color: var(--cream);
   margin: 0 0 18px;
 }
+.home-page .eyebrow {
+  font-size: clamp(13px, 1.1vw, 15px);
+  font-weight: 600;
+  letter-spacing: .16em;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.home-page .section-title {
+  font-size: clamp(31px, 4.2vw, 50px);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+/* Keep the long leadership heading within narrow WebKit viewports. */
+@media (max-width: 359px) {
+  .home-page #founders .section-title {
+    font-size: 29px;
+    text-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+}
 .section-title em, .section-title i {
   color: var(--cream);
   font-style: italic;
@@ -1617,7 +1637,7 @@ html[data-theme="light"] .mobile-sublink:focus-visible {
 .calc-disclaimer-global {
   text-align: center;
   margin-top: 16px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--text-quiet);
   line-height: 1.6;
   max-width: 64ch;
@@ -1711,7 +1731,7 @@ html[data-theme="light"] .mobile-sublink:focus-visible {
 .midcap-h {
   font-family: "Source Serif 4", serif;
   font-variation-settings: "opsz" 48, "wght" 450;
-  font-size: clamp(24px, 2.6vw, 32px);
+  font-size: clamp(26px, 2.8vw, 35px);
   line-height: 1.15;
   letter-spacing: -0.015em;
   margin: 0 0 8px;
@@ -2421,7 +2441,7 @@ html[data-theme="light"] .mobile-sublink:focus-visible {
 .form-submit.is-loading .form-submit-spinner { opacity: 1; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.form-fineprint { font-size: 11.5px; color: var(--text-quiet); line-height: 1.55; text-align: center; margin: 6px 0 0; }
+.form-fineprint { font-size: 13px; color: var(--text-quiet); line-height: 1.55; text-align: center; margin: 6px 0 0; }
 
 .form-success {
   display: flex;
@@ -2614,9 +2634,9 @@ html[data-theme="light"] .mobile-sublink:focus-visible {
   font-size: 12.5px;
   color: var(--text-muted);
 }
-.footer-copy { margin: 0 0 18px; }
+.footer-copy { margin: 0 0 18px; font-size: clamp(14px, 1.15vw, 16px); line-height: 1.65; text-wrap: pretty; }
 .footer-disclosure {
-  font-size: 11.5px;
+  font-size: clamp(13px, 1vw, 14px);
   line-height: 1.75;
   color: var(--text-quiet);
   /* 96ch cut the disclosure off around the halfway mark on a 1240px container
@@ -3453,7 +3473,7 @@ html[data-theme="light"] {
 }
 
 .section-contact .form-error { color: #A32D2D; }
-.section-contact .form-fineprint { color: rgba(11, 26, 46, 0.55); }
+.section-contact .form-fineprint { color: rgba(11, 26, 46, 0.76); }
 .section-contact .form-success {
   background: rgba(212, 175, 55, 0.14);
   border-color: rgba(139, 96, 10, 0.35);
@@ -4203,7 +4223,7 @@ html[data-theme="light"] .ehl-mark-light { display: block; }
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid rgba(var(--brass-rgb), 0.14);
-  font-size: 10.5px;
+  font-size: clamp(13px, 1vw, 14px);
   line-height: 1.7;
   letter-spacing: 0.03em;
   color: var(--text-muted);

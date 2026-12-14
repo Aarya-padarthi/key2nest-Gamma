@@ -699,12 +699,19 @@ test('licensing directory: 16 states, search by name or code, expand by keyboard
   await p.keyboard.press('Enter');
   assert.equal(await az.evaluate((d) => d.open), true, 'Enter expands');
   assert.ok(await az.locator('.record').isVisible());
-  assert.match(await text(p, '#license-az .record'), /BK-2018389[\s\S]*BK-BR-2018390[\s\S]*21610 W Hillcrest Blvd, Buckeye, AZ 85396[\s\S]*2120 Prairie Dr, #903, Prosper, TX 75078/);
+  assert.match(await text(p, '#license-az .record'), /BK-2018389[\s\S]*2120 Prairie Dr, #903, Prosper, TX 75078/);
   await p.keyboard.press('Enter');
   assert.equal(await az.evaluate((d) => d.open), false, 'Enter collapses');
-  // Every record carries the corporate address, a regulator link and a phone link.
-  const recs = await p.$$eval('.licenses details', (ds) => ds.map((d) => ({ s: d.dataset.state, t: d.textContent, reg: d.querySelector('.record > div:last-child a[href^="https://"]')?.href, tel: !!d.querySelector('a[href^="tel:+1"]') })));
-  recs.forEach((r) => { assert.match(r.t, /2120 Prairie Dr, #903, Prosper, TX 75078/, r.s); assert.ok(r.reg, `${r.s}: regulator link`); assert.ok(r.tel, `${r.s}: regulator phone`); });
+  const records = await p.$$eval('.licenses .record', rows => rows.map(row => ({
+    address: row.querySelector('div:first-child p:last-child').textContent,
+    regulator: row.lastElementChild.textContent.trim().replace(/\s+/g, ' '),
+    name: row.lastElementChild.querySelector('a[href^="https://"]').textContent,
+  })));
+  assert.equal(records.length, 16);
+  for (const row of records) {
+    assert.equal(row.address, '2120 Prairie Dr, #903, Prosper, TX 75078');
+    assert.equal(row.regulator, 'Regulator ' + row.name);
+  }
   await s.ctx.close();
 });
 
@@ -718,6 +725,8 @@ test('homepage interactions: FAQ, testimonial drawer, founder profile, states ma
   for (let i = 0; i < 6; i++) { await faqs.nth(i).locator('summary').click(); assert.ok(await faqs.nth(i).evaluate((d) => d.open)); }
   assert.match(await faqs.first().textContent(), /sixteen states/);
   assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '16');
+  assert.deepEqual(await p.locator('.states-legend-item').allTextContents(), ['Licensed']);
+  assert.equal(await p.locator('.states-legend-swatch.is-on').count(), 1);
   assert.ok(await p.locator('#states svg path, #states svg g').count() > 20, 'state map drawn');
   await p.locator('.testimonial-card').first().click();
   await p.waitForSelector('.testimonial-drawer.is-open');

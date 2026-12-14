@@ -266,31 +266,33 @@ test('state disclosures match the licensed footprint and corporate address', () 
   assert.deepEqual(records.map(m => m[1]).sort(), [...LICENSED].sort());
   // Company records from the December 14, 2026 NMLS Consumer Access report.
   const expected = {
-    AL: ["Mortgage Brokers License", "2819804"],
-    AZ: ["Mortgage Banker License", "BK-2018389"],
-    AR: ["Combination Mortgage Banker-Broker-Servicer License", "2819804"],
-    CA: ["Financing Law License", "60DBO-221739"],
-    CO: ["Mortgage Company Registration", null],
-    CT: ["Mortgage Lender License", "ML-2819804"],
-    FL: ["Mortgage Lender License", "MLD2814"],
-    GA: ["Mortgage Lender License", "2819804"],
-    IL: ["Residential Mortgage License", "MB.6850401"],
-    IN: ["Loan Broker License", "2819804"],
-    KS: ["Mortgage Company License", "MC.0027797"],
-    NJ: ["Residential Mortgage Lender License", null],
-    OK: ["Mortgage Broker License", "MB018486"],
-    SC: ["Mortgage Broker License", null],
-    TN: ["Mortgage License", "2819804"],
-    TX: ["Mortgage Company License", null],
+    AL: "2819804",
+    AZ: "BK-2018389",
+    AR: "2819804",
+    CA: "60DBO-221739",
+    CO: null,
+    CT: "ML-2819804",
+    FL: "MLD2814",
+    GA: "2819804",
+    IL: "MB.6850401",
+    IN: "2819804",
+    KS: "MC.0027797",
+    NJ: null,
+    OK: "MB018486",
+    SC: null,
+    TN: "2819804",
+    TX: null,
   };
   for (const [, code, record] of records) {
-    const [title, number] = expected[code];
-    const suffix = number ? ' #<strong>' + number + '</strong>' : '<br /><small>No separate number listed in NMLS.</small>';
-    assert.ok(record.includes('<p>' + title + suffix), code + ' license type and number');
-    assert.ok(record.includes('Company NMLS #2819804'));
+    assert.ok(Object.hasOwn(expected, code));
+    const number = expected[code];
+    const display = number || 'No separate number listed in NMLS.';
+    assert.ok(record.includes('<p class="license-number">' + display + '</p>'), code);
+    assert.ok(record.includes('<p>Key2Nest Home Loans LLC</p>'));
     assert.ok(record.includes('<b>' + NAMES[code] + '</b>'));
     assert.ok(record.includes('2120 Prairie Dr, #903, Prosper, TX 75078'));
-    assert.match(record, /tel:\+1\d{10}/);
+    assert.doesNotMatch(record, /tel:|Fax|Branch address|Company NMLS/);
+    assert.equal((record.match(/<h3>/g) || []).length, 4);
   }
-  assert.match(page, /BK-BR-2018390/);
+  assert.doesNotMatch(page, /BK-BR-2018390/);
 });
