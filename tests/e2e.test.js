@@ -611,6 +611,11 @@ test('K2N-016: all nine officers — A→Z roster, contacts, NMLS links and veri
     assert.match(await apply.textContent(), /^Apply with \S+/);
     assert.ok(await p.locator('#member-drawer a[href^="tel:+1"]').first().isVisible(), `${slug}: click-to-call`);
     assert.ok(await p.locator('#member-drawer a[href$="@key2nesthomeloans.com"][href^="mailto:"]').first().isVisible(), `${slug}: email`);
+    const photoUrl = await p.locator(`.member-card[data-slug="${slug}"] img`).evaluate(i => i.src);
+    await p.waitForFunction(src => {
+      const img = document.querySelector('[data-drawer-photo]');
+      return img.src === src && img.complete && img.currentSrc === src;
+    }, photoUrl, { timeout: 15000 });
     assert.ok(await p.locator('[data-drawer-photo]').evaluate((i) => i.naturalWidth > 0), `${slug}: portrait loads`);
     if (slug === 'sreenatha') {
       assert.equal(nmls, '2798284');
