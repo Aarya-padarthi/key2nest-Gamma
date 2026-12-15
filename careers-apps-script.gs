@@ -129,7 +129,9 @@ function handlePost(e) {
     if (!e || !e.postData || !e.postData.contents) return json({ ok: false, error: 'Empty request.' });
     const data = JSON.parse(e.postData.contents);
 
-    const ts = verifyTurnstile(data.turnstileToken);
+    const action = data.submissionType === 'interest' ? 'careers-interest' :
+      (data.submissionType === 'application' || data.submissionType === undefined) ? 'careers-application' : null;
+    const ts = verifyTurnstile(data.turnstileToken, action);
     if (!ts.ok) return json({ ok: false, error: ts.error });
 
     /* ------------------------------------------------------------------
@@ -217,7 +219,7 @@ function handlePost(e) {
 
     return json({ ok: true });
   } catch (err) {
-    return json({ ok: false, error: 'Server error: ' + err.message });
+    return json({ ok: false, error: 'Could not process your request. Please contact Key2Nest.' });
   }
 }
 
@@ -290,21 +292,25 @@ function isDuplicate(sheet, email, role) {
 }
 
 /** Cloudflare Turnstile siteverify — fails closed, token never stored. */
-function verifyTurnstile(token) {
-  const secret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET_KEY');
-  if (!secret) return { ok: false, error: 'Server misconfigured: TURNSTILE_SECRET_KEY not set.' };
-  if (!token || typeof token !== 'string') return { ok: false, error: 'Missing security verification token.' };
+function verifyTurnstile(token, expectedAction) {
+  const denied = { ok: false, error: 'Security check failed. Please try again.' };
+  if (typeof token !== 'string' || !token.trim() || token.length > 2048 || !expectedAction) return denied;
   try {
-    const res = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    const secret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET_KEY');
+    if (!secret) return denied;
+    const response = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'post',
       payload: { secret: secret, response: token },
-      muteHttpExceptions: true
+      muteHttpExceptions: true,
+      followRedirects: false
     });
-    const out = JSON.parse(res.getContentText());
-    return out.success ? { ok: true }
-      : { ok: false, error: 'Security verification failed: ' + (out['error-codes'] || []).join(', ') };
-  } catch (err) {
-    return { ok: false, error: 'Security verification unavailable.' };
+    if (response.getResponseCode() !== 200) return denied;
+    const result = JSON.parse(response.getContentText());
+    if (result.success !== true || result.action !== expectedAction) return denied;
+    if (result.hostname !== 'www.key2nesthomeloans.com' && result.hostname !== 'key2nesthomeloans.com') return denied;
+    return { ok: true };
+  } catch (_) {
+    return denied;
   }
 }
 

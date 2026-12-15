@@ -57,14 +57,15 @@ const SHEET_NAME = 'Sheet1'; // Change to match the tab name where leads should 
 // https://docs.google.com/spreadsheets/d/1iRjyfZKua4N1Q6RP0ebwkqTxO8Q-WWnXfpPGNgQ7VpY/edit
 const SHEET_ID = '1iRjyfZKua4N1Q6RP0ebwkqTxO8Q-WWnXfpPGNgQ7VpY';
 const NOTIFY_EMAIL = 'contact@key2nesthomeloans.com';
-const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
 function doPost(e) {
   try {
     const data = JSON.parse(e.postData.contents);
 
     // ── 1. Turnstile verification — reject bots before touching the sheet ──
-    const check = verifyTurnstile(data.turnstileToken);
+    const action = data.source === 'Website V3 — Mid-page' ? 'midcap-form' :
+      data.source === 'Website V3' ? 'contact-form' : null;
+    const check = verifyTurnstile(data.turnstileToken, action);
     if (!check.ok) {
       return jsonOut({ ok: false, error: check.error });
     }
@@ -106,7 +107,7 @@ function doPost(e) {
     return jsonOut({ ok: true });
 
   } catch (err) {
-    return jsonOut({ ok: false, error: String(err) });
+    return jsonOut({ ok: false, error: 'Could not process your inquiry. Please contact Key2Nest.' });
   }
 }
 
@@ -116,32 +117,25 @@ function doPost(e) {
  * Fails CLOSED: missing secret, missing token, network errors, and
  * unsuccessful verification all reject the request.
  */
-function verifyTurnstile(token) {
-  const secret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET_KEY');
-  if (!secret) {
-    // Misconfiguration must not silently let traffic through.
-    return { ok: false, error: 'Server misconfigured: TURNSTILE_SECRET_KEY script property is not set.' };
-  }
-  if (!token || typeof token !== 'string') {
-    return { ok: false, error: 'Missing security verification token.' };
-  }
-
+function verifyTurnstile(token, expectedAction) {
+  const denied = { ok: false, error: 'Security check failed. Please try again.' };
+  if (typeof token !== 'string' || !token.trim() || token.length > 2048 || !expectedAction) return denied;
   try {
-    const response = UrlFetchApp.fetch(TURNSTILE_VERIFY_URL, {
+    const secret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET_KEY');
+    if (!secret) return denied;
+    const response = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'post',
       payload: { secret: secret, response: token },
       muteHttpExceptions: true,
+      followRedirects: false
     });
+    if (response.getResponseCode() !== 200) return denied;
     const result = JSON.parse(response.getContentText());
-    if (result.success === true) {
-      return { ok: true };
-    }
-    return {
-      ok: false,
-      error: 'Security verification failed: ' + ((result['error-codes'] || []).join(', ') || 'unknown'),
-    };
-  } catch (err) {
-    return { ok: false, error: 'Security verification unavailable: ' + String(err) };
+    if (result.success !== true || result.action !== expectedAction) return denied;
+    if (result.hostname !== 'www.key2nesthomeloans.com' && result.hostname !== 'key2nesthomeloans.com') return denied;
+    return { ok: true };
+  } catch (_) {
+    return denied;
   }
 }
 

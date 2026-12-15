@@ -124,6 +124,7 @@
     if (!slot || tsWidget !== null || !window.turnstile) return;
     tsWidget = window.turnstile.render(slot, {
       sitekey: TURNSTILE_SITE_KEY,
+      action: 'careers-application',
       theme: document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
       size: 'flexible',
       'refresh-expired': 'auto',
