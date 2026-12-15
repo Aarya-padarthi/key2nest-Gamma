@@ -24,9 +24,17 @@
  *      "Applications" tab, headers, status dropdown, and the resume folder.
  *   5. Deploy → New deployment → type "Web app":
  *        Execute as: Me · Who has access: Anyone
- *      Copy the /exec URL.
- *   6. Paste that URL into CAREERS_ENDPOINT at the top of careers.js,
- *      commit, and deploy the site.
+ *      Copy the /exec URL. Open it in a private window: it must show
+ *      {"ok":true,...,"checks":{"sheet":true,"turnstileSecret":true,"resumeFolder":true}}
+ *   6. Paste that URL into the k2n-careers-endpoint <meta> tag in careers.html
+ *      (the single place both careers forms read it from), commit, deploy.
+ *
+ * "Execute as: Me" means the script reads and writes the sheet and the résumé
+ * folder with the owner's access. The sheet and folder stay Restricted: the
+ * public can only call doGet/doPost, never open the files.
+ * Never archive the deployment in use — the /exec URL then returns Google's
+ * "file does not exist" 404. Update it with Manage deployments → Edit →
+ * Version: New version, which keeps the same URL.
  *
  * To change the notification email later: edit NOTIFY_EMAIL below, then
  * Deploy → Manage deployments → edit → New version (the /exec URL keeps).
@@ -64,20 +72,61 @@ function setup() {
   const rule = SpreadsheetApp.newDataValidation()
     .requireValueInList(STATUS_VALUES, true).setAllowInvalid(false).build();
   sheet.getRange(2, statusCol, sheet.getMaxRows() - 1, 1).setDataValidation(rule);
-  getResumeFolder(); // creates the Drive folder if missing
+  getResumeFolder(); // creates the private Drive folder if missing and pins its ID
 }
 
+/**
+ * Résumé folder. Pinned by ID (script property RESUME_FOLDER_ID, written by
+ * setup()) so a second folder with the same name can never receive résumés.
+ * The folder is created in the script owner's My Drive and is NOT shared:
+ * résumés inherit its private permissions. Share it only with named people.
+ */
 function getResumeFolder() {
+  const props = PropertiesService.getScriptProperties();
+  const id = props.getProperty('RESUME_FOLDER_ID');
+  if (id) {
+    try { return DriveApp.getFolderById(id); } catch (e) { /* deleted or no access: fall through */ }
+  }
   const it = DriveApp.getFoldersByName(FOLDER_NAME);
-  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+  props.setProperty('RESUME_FOLDER_ID', folder.getId());
+  return folder;
 }
 
+/**
+ * Health check — GET the /exec URL in a browser. Reports configuration as
+ * true/false only; never returns data, IDs or the secret.
+ *   {"ok":true,"service":"key2nest-careers","version":"rev76",
+ *    "checks":{"sheet":true,"turnstileSecret":true,"resumeFolder":true}}
+ * "ok" is true only when every check passes.
+ */
 function doGet() {
-  return json({ ok: true, service: 'key2nest-careers' });
+  const checks = { sheet: false, turnstileSecret: false, resumeFolder: false };
+  try { checks.sheet = !!SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME); } catch (e) {}
+  try { checks.turnstileSecret = !!PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET_KEY'); } catch (e) {}
+  try {
+    const id = PropertiesService.getScriptProperties().getProperty('RESUME_FOLDER_ID');
+    checks.resumeFolder = !!(id && DriveApp.getFolderById(id));
+  } catch (e) {}
+  const ok = checks.sheet && checks.turnstileSecret && checks.resumeFolder;
+  return json({ ok: ok, service: 'key2nest-careers', version: 'rev76', checks: checks });
 }
 
 function doPost(e) {
+  // One submission at a time: the duplicate check and the append must not
+  // interleave, or two quick clicks could both pass the check.
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json({ ok: false, error: 'Busy — please try again in a moment.' });
   try {
+    return handlePost(e);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function handlePost(e) {
+  try {
+    if (!e || !e.postData || !e.postData.contents) return json({ ok: false, error: 'Empty request.' });
     const data = JSON.parse(e.postData.contents);
 
     const ts = verifyTurnstile(data.turnstileToken);
@@ -182,7 +231,7 @@ function handleInterest(data) {
   if (!data.name || typeof data.name !== 'string' || !data.name.trim()) {
     return json({ ok: false, error: 'Missing field: name' });
   }
-  if (!data.email || typeof data.email !== 'string' || !/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(data.email)) {
+  if (!data.email || typeof data.email !== 'string' || !/^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/.test(data.email)) {
     return json({ ok: false, error: 'Missing field: email' });
   }
   const ss = SpreadsheetApp.openById(SHEET_ID);

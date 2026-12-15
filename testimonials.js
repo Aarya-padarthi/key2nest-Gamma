@@ -23,7 +23,10 @@
 
   // Paste the web-app URL of reviews-apps-script.gs here (ends in /exec).
   // Leave empty to show only the built-in list below.
-  const REVIEWS_FEED_URL = '';
+  // A <meta name="k2n-reviews-feed" content="…/exec"> tag on the page, when
+  // present, takes precedence, so the feed can be switched on per page.
+  const REVIEWS_FEED_URL = ((document.querySelector('meta[name="k2n-reviews-feed"]') || {}).content || '').trim() || '';
+  const FEED_TIMEOUT_MS = 8000;
   const FEED_CACHE_KEY = 'k2n-reviews-feed-v1';
   const FEED_CACHE_MINUTES = 30;
 
@@ -156,13 +159,12 @@
     wall.querySelectorAll('.testimonial-card').forEach((c) => c.remove());
     TESTIMONIALS.filter((t) => t.id !== skip).forEach((t) => {
       const stars = t.stars || 5;
-      const card = document.createElement('article');
+      const card = document.createElement('div');
       card.className = 'testimonial-card';
       card.setAttribute('data-testimonial-id', t.id);
       card.setAttribute('role', 'button');
       card.tabIndex = 0;
       card.setAttribute('aria-haspopup', 'dialog');
-      card.setAttribute('aria-label', 'Read the full review from ' + t.name);
       card.innerHTML =
         '<span class="testimonial-quote-mark" aria-hidden="true">&ldquo;</span>' +
         '<blockquote class="testimonial-quote font-display">' + esc(t.excerpt || shorten(t.full)) + '</blockquote>' +
@@ -174,7 +176,10 @@
             '<p class="testimonial-meta"><span class="testimonial-stars" aria-label="' + stars + ' out of 5 stars">' + starString(stars) + '</span> ' +
             '<span class="google-badge">via Google</span></p>' +
           '</div>' +
-        '</div>';
+        '</div>' +
+        // The card's accessible name is its own visible text (WCAG 2.5.3); this
+        // adds what activating it does.
+        '<span class="k2n-sr-only">Read the full review</span>';
       wall.insertBefore(card, invite);
     });
   };
@@ -192,14 +197,40 @@
   };
   const sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
-  const applyFeed = (feed) => {
-    if (!feed || !Array.isArray(feed.reviews)) return;
-
-    // Rating + count, on every page that shows them.
-    const total = Number(feed.totalReviewCount) || feed.reviews.length;
+  /* Validate the feed before anything on the page changes. Never invent a
+     number: the count/rating shown in the HTML are only replaced by values
+     the feed actually states, and a malformed feed changes nothing. */
+  const isISODate = (v) => typeof v === 'string' && !isNaN(new Date(v)) && /^\d{4}-\d{2}-\d{2}/.test(v);
+  const normalizeFeed = (feed) => {
+    if (!feed || typeof feed !== 'object' || feed.error || !Array.isArray(feed.reviews)) return null;
+    const reviews = feed.reviews.filter((r) => r && typeof r === 'object' &&
+      typeof r.name === 'string' && r.name.trim() &&
+      typeof r.text === 'string' && r.text.trim());
+    const total = Number(feed.totalReviewCount);
     const avg = Number(feed.averageRating);
-    document.querySelectorAll('[data-reviews-count]').forEach((el) => { el.textContent = String(total); });
-    if (avg > 0) {
+    return {
+      // A count is trusted only if it is a whole number the feed states and it
+      // is not smaller than the reviews it actually returned.
+      totalReviewCount: Number.isInteger(total) && total > 0 && total >= reviews.length ? total : null,
+      averageRating: isFinite(avg) && avg >= 1 && avg <= 5 ? avg : null,
+      reviews: reviews.map((r) => ({
+        id: r.id, name: r.name.trim(), text: r.text,
+        stars: Number.isInteger(Number(r.stars)) && r.stars >= 1 && r.stars <= 5 ? Number(r.stars) : null,
+        date: isISODate(r.date) ? r.date : '',   // no date rather than a guessed one
+        reply: typeof r.reply === 'string' ? r.reply : null,
+      })),
+    };
+  };
+
+  const applyFeed = (raw) => {
+    const feed = normalizeFeed(raw);
+    if (!feed) return false;
+
+    // Rating + count, on every page that shows them — only values the feed states.
+    const total = feed.totalReviewCount;
+    const avg = feed.averageRating;
+    if (total) document.querySelectorAll('[data-reviews-count]').forEach((el) => { el.textContent = String(total); });
+    if (avg) {
       document.querySelectorAll('[data-reviews-score]').forEach((el) => { el.textContent = avg.toFixed(1); });
       document.querySelectorAll('[data-reviews-stars]').forEach((el) => { el.textContent = starString(avg); });
       document.querySelectorAll('[data-reviews-stars-label]').forEach((el) => { el.textContent = 'Rated ' + avg.toFixed(1) + ' out of 5 stars'; });
@@ -221,13 +252,13 @@
           name: r.name,                                   // exactly as on Google
           badge: match ? match.badge : null,
           initial: String(r.name).trim().charAt(0).toUpperCase(),
-          stars: Number(r.stars) || 5,
+          stars: r.stars || (match && match.stars) || 5,
           date: niceDate(r.date),
           full: String(r.text).trim(),
           response: r.reply ? String(r.reply).trim() : null,
         };
       });
-    if (!live.length) return;
+    if (!live.length) return true;
     // Keep the featured review's entry even if the feed no longer has it, so
     // its card still opens.
     const skip = wall.getAttribute('data-reviews-skip');
@@ -235,7 +266,9 @@
     if (featured && !live.some((t) => t.id === skip)) live.push(featured);
     TESTIMONIALS.splice(0, TESTIMONIALS.length, ...live);
     renderWall();
+    return true;
   };
+  window.K2NReviewsFeed = { normalize: normalizeFeed, url: REVIEWS_FEED_URL };
 
   if (REVIEWS_FEED_URL) {
     let cached = null;
@@ -243,18 +276,27 @@
       const raw = JSON.parse(sessionStorage.getItem(FEED_CACHE_KEY) || 'null');
       if (raw && Date.now() - raw.at < FEED_CACHE_MINUTES * 60000) cached = raw.feed;
     } catch (e) { /* private mode */ }
-    if (cached) {
-      applyFeed(cached);
+    if (cached && applyFeed(cached)) {
+      document.documentElement.setAttribute('data-reviews-source', 'feed-cache');
     } else {
-      fetch(REVIEWS_FEED_URL, { redirect: 'follow' })
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), FEED_TIMEOUT_MS) : 0;
+      fetch(REVIEWS_FEED_URL, { redirect: 'follow', signal: ctrl ? ctrl.signal : undefined })
         .then((res) => (res.ok ? res.json() : null))
         .then((feed) => {
-          if (!feed || feed.error) return;
-          applyFeed(feed);
+          if (!applyFeed(feed)) throw new Error('invalid feed');
+          document.documentElement.setAttribute('data-reviews-source', 'feed');
           try { sessionStorage.setItem(FEED_CACHE_KEY, JSON.stringify({ at: Date.now(), feed })); } catch (e) { /* ignore */ }
         })
-        .catch(() => { /* feed unreachable — built-in list stays */ });
+        .catch(() => {
+          // Feed unreachable, slow or malformed — the built-in list and the
+          // published figures stay exactly as they are in the HTML.
+          document.documentElement.setAttribute('data-reviews-source', 'fallback');
+        })
+        .finally(() => clearTimeout(timer));
     }
+  } else {
+    document.documentElement.setAttribute('data-reviews-source', 'static');
   }
 
   /* -------------------- Drawer -------------------- */
@@ -295,7 +337,9 @@
 
     initialEl.textContent = t.initial || t.name.charAt(0).toUpperCase();
     nameEl.textContent = t.name;
-    dateEl.textContent = t.date || '';
+    // "3 days ago" is only true on the day it was copied from Google. Show a
+    // date only when it is an absolute one (the live feed supplies month + year).
+    dateEl.textContent = t.date && !/\bago\s*$/i.test(t.date) ? t.date : '';
     const starsEl = drawer.querySelector('.testimonial-drawer-meta .testimonial-stars');
     if (starsEl) {
       starsEl.textContent = starString(t.stars || 5);

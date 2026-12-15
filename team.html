@@ -25,7 +25,10 @@
   <meta property="og:url" content="https://www.key2nesthomeloans.com/team" />
   <meta property="og:title" content="Our Team | Key2Nest Home Loans" />
   <meta property="og:description" content="Meet the team behind Key2Nest Home Loans and the professionals supporting our clients throughout the mortgage process." />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="https://www.key2nesthomeloans.com/assets/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Our Team | Key2Nest Home Loans" />
   <meta name="twitter:description" content="Meet the team behind Key2Nest Home Loans and the professionals supporting our clients throughout the mortgage process." />
 
@@ -34,6 +37,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,300..700;1,300..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&display=swap" rel="stylesheet" />
 <!-- Theme bootstrap — runs before first paint so there is no flash. -->
   <script>
+    // Scroll-reveal starts hidden only while scripting is working: the class is
+    // dropped again if main.js has not started within 4s (blocked, failed, slow).
+    document.documentElement.classList.add('k2n-js');
+    window.__k2nRevealGuard = setTimeout(function () { document.documentElement.classList.remove('k2n-js'); }, 4000);
     (function () {
       var stored = null;
       try { stored = localStorage.getItem('k2n-theme'); } catch (e) {}
@@ -67,12 +74,13 @@
       { "@type": "Person", "name": "Imaad Ghouri", "jobTitle": "Mortgage Loan Originator", "identifier": "NMLS #2907111", "worksFor": { "@type": "Organization", "name": "Key2Nest Home Loans LLC" } },
       { "@type": "Person", "name": "Sindhura Purumandla", "jobTitle": "Mortgage Loan Originator", "identifier": "NMLS #2814496", "worksFor": { "@type": "Organization", "name": "Key2Nest Home Loans LLC" } },
       { "@type": "Person", "name": "Sridhar Sannidhi", "jobTitle": "Mortgage Loan Originator", "identifier": "NMLS #2811504", "worksFor": { "@type": "Organization", "name": "Key2Nest Home Loans LLC" } },
+      { "@type": "Person", "name": "Sreenatha Reddy Middhi", "jobTitle": "Mortgage Loan Originator", "identifier": "NMLS #2798284", "worksFor": { "@type": "Organization", "name": "Key2Nest Home Loans LLC" } },
       { "@type": "Person", "name": "Sreedhar Seelam", "jobTitle": "Senior Mortgage Loan Originator", "identifier": "NMLS #2085620", "worksFor": { "@type": "Organization", "name": "Key2Nest Home Loans LLC" } }
     ]
   }
   </script>
 
-  <link rel="stylesheet" href="styles.css?v=rev75" />
+  <link rel="stylesheet" href="styles.css?v=rev78" />
   <link rel="stylesheet" href="/assets/tailwind-a.css?v=bd1f521d" />
 </head>
 <body class="bg-navy text-cream font-sans antialiased">
@@ -175,6 +183,7 @@
         <a href="/careers" class="mobile-link">Careers</a>
         <a href="/#testimonials" class="mobile-link">Reviews</a>
         <a href="/#contact" class="mobile-link">Contact</a>
+        <a href="tel:+14694816216" class="mobile-link mobile-call">Call +1 (469) 481-6216</a>
       </nav>
     </div>
   </header>
@@ -201,13 +210,8 @@
          The structured data model lives in the <script data-members>
          block below. Members are sorted at render time by lastName
          (case-insensitive) with a deterministic tie-break on firstName
-         then displayName. Current roster is 5 Founders; the sorted
-         order on first render will be:
-           1. Boddu, Sai Vivek
-           2. Cheedhalla, Naveen
-           3. Jandhyam, (RJ) Venkata Rajaneesh   (J-a-N < J-a-S)
-           4. Jasti, Sreelakshmi
-           5. Seelam, Sreedhar
+         then displayName. The roster is the `members` array in the
+         script below.
          ============================================================= -->
     <section id="team-directory" class="section">
       <div class="mx-auto max-w-site px-5 md:px-8 pb-20 md:pb-28">
@@ -233,7 +237,7 @@
         <div class="member-drawer-divider" aria-hidden="true"></div>
         <div class="member-drawer-head">
           <div class="member-drawer-photo-wrap">
-            <img class="member-drawer-photo" data-drawer-photo src="" alt="" />
+            <img class="member-drawer-photo" data-drawer-photo alt="" width="700" height="700" />
           </div>
           <div class="member-drawer-identity">
             <h2 class="member-drawer-name font-display" id="drawer-name" data-drawer-name></h2>
@@ -243,6 +247,7 @@
         </div>
         <div class="member-drawer-bio" data-drawer-bio></div>
         <ul class="member-drawer-contact" data-drawer-contact aria-label="Contact"></ul>
+        <a class="btn btn-primary member-drawer-apply" data-drawer-apply href="#" target="_blank" rel="noopener" hidden>Apply Now</a>
       </div>
     </aside>
   </div>
@@ -261,7 +266,7 @@
           <p class="footer-tag">A licensed mortgage company providing home financing solutions — access to 20+ lenders and licensed mortgage loan originators guiding you from first conversation to closing.</p>
           <img src="assets/EHL_Gold-1x.png" srcset="assets/EHL_Gold-1x.png 1x, assets/EHL_Gold-2x.png 2x" alt="Equal Housing Lender"
                width="176" height="176" loading="lazy" decoding="async" class="ehl-mark ehl-mark-dark" />
-          <img src="assets/EHL_Navy.png" alt="Equal Housing Lender"
+          <img src="assets/EHL_Navy-1x.png" srcset="assets/EHL_Navy-1x.png 1x, assets/EHL_Navy-2x.png 2x" alt="Equal Housing Lender"
                width="176" height="176" loading="lazy" decoding="async" class="ehl-mark ehl-mark-light" />
           <p class="footer-ehl-sub">All loan programs subject to credit approval.</p>
         </div>
@@ -329,7 +334,7 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
 
   <!-- Nav / theme toggle / dropdown handlers from the main bundle. -->
-  <script src="main.js?v=rev72" defer></script>
+  <script src="main.js?v=rev76" defer></script>
 
   <!-- =============================================================
        TEAM DIRECTORY DATA + DRAWER BEHAVIOR
@@ -385,7 +390,7 @@
           phoneDisplay: '+1 (508) 572-8811',
           whatsapp: '15085728811',
           email: 'rj@key2nesthomeloans.com',
-          image: 'assets/Rajaneesh_new.jpg',
+          image: 'assets/Rajaneesh-700.jpg',
           bio: 'Extensive experience across all mortgage types. Has closed millions in loans over recent years — bringing seasoned execution and broad lender knowledge to every file.',
         },
         {
@@ -427,7 +432,7 @@
           phoneDisplay: '+1 (484) 836-6613',
           whatsapp: '14848366613',
           email: 'sindhura@key2nesthomeloans.com',
-          image: 'assets/Sindhura.jpeg',
+          image: 'assets/Sindhura-700.jpg',
           bio: "A Mortgage Loan Originator at Key2Nest Home Loans — working with first-time homebuyers and homeowners looking to refinance, and guiding each client through the mortgage process from the first conversation to closing.\n\nBuying or refinancing a home is a significant financial decision — the goal is to make it feel less overwhelming. Expect clear explanations, prompt responses, and steady updates at every step, so you can move forward with confidence.",
         },
         {
@@ -458,6 +463,20 @@
           image: 'assets/Sreedhar.jpeg?v=1',
           bio: 'Seasoned across both residential and commercial financing, including builders working through shifting market conditions. Known for quick, accurate guidance when timing matters most.',
         },
+        {
+          slug: 'sreenatha',
+          firstName: 'Sreenatha',
+          lastName: 'Middhi',
+          displayName: 'Sreenatha Reddy Middhi',
+          title: 'Mortgage Loan Originator',
+          nmls: '2798284',
+          phone: '+19195253085',
+          phoneDisplay: '+1 (919) 525-3085',
+          email: 'middhis@key2nesthomeloans.com',
+          image: 'cards/assets/Sreenatha.webp',
+          whatsapp: "19195253085",
+          bio: "Sreenatha Reddy Middhi, known as Sree, helps first-time buyers and homeowners compare mortgage options at Key2Nest Home Loans. He walks you through how the down payment, interest rate and closing costs affect what you’ll pay upfront and each month.\n\nIf you’re considering refinancing, Sree can help you weigh the potential monthly savings against the cost of the new loan. From your first conversation through closing, he explains what documents you’ll need and what comes next.",
+        },
       ];
 
       // Sort A→Z by lastName, case-insensitive, with deterministic tie-break.
@@ -469,9 +488,9 @@
       const escape = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
       grid.innerHTML = members.map((m) => `
-        <article class="member-card" data-slug="${escape(m.slug)}" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Open profile for ${escape(m.displayName)}">
+        <div class="member-card" data-slug="${escape(m.slug)}" role="button" tabindex="0" aria-haspopup="dialog">
           <div class="member-card-photo-wrap">
-            <img class="member-card-photo" src="${escape(m.image)}" alt="Portrait of ${escape(m.displayName)}" width="700" height="700" loading="lazy" decoding="async" />
+            <img class="member-card-photo" src="${escape(m.image)}" alt="" width="700" height="700" loading="lazy" decoding="async" />
             <span class="member-card-badge" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             </span>
@@ -480,7 +499,8 @@
             <p class="member-card-name font-display">${escape(m.displayName)}</p>
             <p class="member-card-title">${escape(m.title)}</p>
           </div>
-        </article>
+          <span class="k2n-sr-only">Open profile</span>
+        </div>
       `).join('');
 
       /* ---------- Drawer behavior ---------- */
@@ -494,6 +514,7 @@
       const bioEl       = drawer.querySelector('[data-drawer-bio]');
       const photoEl     = drawer.querySelector('[data-drawer-photo]');
       const contactEl   = drawer.querySelector('[data-drawer-contact]');
+      const applyEl     = drawer.querySelector('[data-drawer-apply]');
       const countEl     = drawer.querySelector('[data-drawer-count]');
       const closeBtns   = drawer.querySelectorAll('[data-drawer-close]');
 
@@ -527,7 +548,7 @@
         // Build contact list (phone / WhatsApp / email) — omit empty fields
         const rows = [];
         if (m.phone) rows.push(`
-          <li><a class="member-drawer-contact-line" href="tel:${escape(m.phone)}" aria-label="Call ${escape(m.displayName)}">
+          <li><a class="member-drawer-contact-line" href="tel:${escape(m.phone)}" aria-label="${escape(m.phoneDisplay || m.phone)} — call ${escape(m.displayName)}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
             <span>${escape(m.phoneDisplay || m.phone)}</span>
           </a></li>`);
@@ -537,11 +558,33 @@
             <span>WhatsApp</span>
           </a></li>`);
         if (m.email) rows.push(`
-          <li><a class="member-drawer-contact-line" href="mailto:${escape(m.email)}" aria-label="Email ${escape(m.displayName)}">
+          <li><a class="member-drawer-contact-line" href="mailto:${escape(m.email)}" aria-label="${escape(m.email)} — email ${escape(m.displayName)}">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
             <span>${escape(m.email)}</span>
           </a></li>`);
         contactEl.innerHTML = rows.join('');
+
+        /* Personal application link — the same per-officer ARIVE address the
+           homepage founder cards use (…/<NMLS>/register). Shown only for a member
+           with an NMLS ID whose ARIVE page has been confirmed; set
+           applyEnabled: false to hide it until then. */
+        if (applyEl) {
+          if (m.applyEnabled !== false && m.nmls && /^\d{5,}$/.test(m.nmls)) {
+            // Same short names the homepage founder cards use.
+            const first = ({ vivek: 'Vivek', lakshmi: 'Lakshmi', rj: 'RJ' })[m.slug] || m.firstName;
+            applyEl.href = `https://key2nesthomeloans.my1003app.com/${m.nmls}/register`;
+            applyEl.textContent = `Apply with ${first}`;
+            applyEl.setAttribute('aria-label', `Apply with ${first} — opens loan application in a new tab`);
+            applyEl.onclick = () => {
+              if (window.gtag) gtag('event', 'apply_now_click', { mlo: m.displayName, nmls: m.nmls, source: 'team_drawer' });
+            };
+            applyEl.hidden = false;
+          } else {
+            applyEl.hidden = true;
+            applyEl.removeAttribute('href');
+            applyEl.onclick = null;
+          }
+        }
       };
 
       const lockScroll = () => {
@@ -626,6 +669,6 @@
       if (y) y.textContent = new Date().getFullYear();
     })();
   </script>
-  <script src="licensed-states.js?v=rev72" defer></script>
+  <script src="licensed-states.js?v=rev76" defer></script>
 </body>
 </html>

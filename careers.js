@@ -11,17 +11,53 @@
   /* Paste the /exec URL of the deployed careers Apps Script here.
      Until it is set, submissions show the failure message with the
      email fallback instead of pretending to succeed. */
-  const CAREERS_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzYJ7nsKdWAEm_Pn0qjowMYxfo__lxgXyQTJ5X-u-NFXwyrdSDcKdalTYcIxqmmBvo-mg/exec';
+  // Read from <meta name="k2n-careers-endpoint"> in careers.html (single source).
+  const CAREERS_ENDPOINT = document.querySelector('meta[name="k2n-careers-endpoint"]')?.content || '';
+
+  /* Health check: GET the web app's doGet(). If it does not answer
+     {"ok":true}, tell visitors before they fill in a form — with the email
+     route — instead of only after they press Send. Submitting stays possible
+     (a slow or flaky check must never lock anyone out). Runs once, lazily. */
+  let healthPromise = null;
+  const checkEndpoint = () => {
+    if (healthPromise) return healthPromise;
+    healthPromise = (async () => {
+      if (!CAREERS_ENDPOINT) return false;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 10000);
+      try {
+        const res = await fetch(CAREERS_ENDPOINT, { method: 'GET', signal: ctrl.signal });
+        const out = await res.json();
+        return !!(out && out.ok === true);
+      } catch (e) {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    })().then((ok) => {
+      document.querySelectorAll('.careers-endpoint-notice').forEach((n) => { n.hidden = ok; });
+      return ok;
+    });
+    return healthPromise;
+  };
+  window.K2NCareersHealth = checkEndpoint;
+  const interestForm = document.getElementById('careers-interest-form');
+  interestForm?.addEventListener('focusin', checkEndpoint, { once: true });
+
 
   const TURNSTILE_SITE_KEY = '0x4AAAAAADvDb65eLmlL1DhS';
   const MAX_RESUME_BYTES = 5 * 1024 * 1024;
   const RESUME_EXTS = ['.pdf', '.doc', '.docx'];
 
-  const NAME_RE = /^[A-Za-z][A-Za-z .'-]{1,79}$/;
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/;
+  // Same rules as the contact forms in main.js (kept in step by tests/).
+  // Names: letters in any script, spaces, hyphens, apostrophes, periods.
+  const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M} .'’-]{1,79}$/u;
+  const EMAIL_RE = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[A-Za-z]{2,}$/;
   const isValidPhone = (v) => {
-    const d = (v || '').replace(/\D/g, '');
-    return d.length === 10 || (d.length === 11 && d[0] === '1');
+    if (!/^[\d\s().+-]+$/.test(v)) return false;
+    let d = v.replace(/\D/g, '');
+    if (d.length === 11 && d[0] === '1') d = d.slice(1);
+    return d.length === 10 && /^[2-9]\d{2}[2-9]\d{6}$/.test(d);
   };
 
   const form = document.getElementById('careers-form');
@@ -59,6 +95,7 @@
     roleNameEls.forEach((el) => { if (el) el.textContent = role; });
     applyPanel.querySelectorAll('.form-success, .form-failure, .form-duplicate').forEach((b) => { b.hidden = true; });
     applyPanel.hidden = false;
+    checkEndpoint();
     formRevealed = true;
     if (window.__k2nTs && window.__k2nTs.ready) window.__k2nTsRender();
     applyPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -130,7 +167,7 @@
 
     if (!NAME_RE.test(name)) { setErr('name', 'Please enter your name (letters only).'); ok = false; } else setErr('name', '');
     if (!EMAIL_RE.test(email)) { setErr('email', 'Please enter a valid email address.'); ok = false; } else setErr('email', '');
-    if (!isValidPhone(phone)) { setErr('phone', 'Please enter a valid 10-digit phone number.'); ok = false; } else setErr('phone', '');
+    if (!isValidPhone(phone)) { setErr('phone', 'Please enter a valid 10-digit US phone number.'); ok = false; } else setErr('phone', '');
     if (location.length < 2) { setErr('location', 'Please tell us your city and state.'); ok = false; } else setErr('location', '');
     const rErr = resumeError(file);
     if (rErr) { setErr('resume', rErr); ok = false; } else setErr('resume', '');
@@ -147,7 +184,7 @@
       if (!v) return;
       if (id === 'c-name' && !NAME_RE.test(v)) setErr('name', 'Please enter your name (letters only).');
       if (id === 'c-email' && !EMAIL_RE.test(v)) setErr('email', 'Please enter a valid email address.');
-      if (id === 'c-phone' && !isValidPhone(v)) setErr('phone', 'Please enter a valid 10-digit phone number.');
+      if (id === 'c-phone' && !isValidPhone(v)) setErr('phone', 'Please enter a valid 10-digit US phone number.');
     });
     node.addEventListener('input', () => setErr(id.replace('c-', ''), ''));
   });
@@ -207,12 +244,22 @@
       /* text/plain avoids a CORS preflight, which Apps Script cannot answer;
          the final response still carries CORS headers, so unlike the contact
          forms we can read the real verdict here. */
-      const res = await fetch(CAREERS_ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload)
-      });
-      const out = await res.json();
+      // A résumé upload can be slow, but must not spin forever: give up after
+      // 90s and show the failure message with the direct email address.
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 90000);
+      let out;
+      try {
+        const res = await fetch(CAREERS_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+          signal: ctrl.signal
+        });
+        out = await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
       if (out && out.code === 'duplicate') {
         if (duplicateBox) {
           const roleSpan = duplicateBox.querySelector('.dup-role');

@@ -21,4 +21,24 @@
 /team/rj          /cards/rj/index.html         200
 /team/sindhura    /cards/sindhura/index.html   200
 /team/sridhar     /cards/sridhar/index.html    200
+/team/sreenatha   /cards/sreenatha/index.html  200
 /team/imaad       /cards/imaad/index.html      200
+
+# Working files that live in the repository but are not part of the website.
+# Netlify publishes the repository root, so each one is answered with the
+# branded 404 page instead ("!" forces the rule even though the file exists).
+/HANDOFF.md               /404.html   404!
+/DESIGN-SYSTEM.md         /404.html   404!
+/README.md                /404.html   404!
+/apps-script.gs           /404.html   404!
+/careers-apps-script.gs   /404.html   404!
+/reviews-apps-script.gs   /404.html   404!
+/cards/build.py           /404.html   404!
+/cards/README.md          /404.html   404!
+/brand/*                  /404.html   404!
+/tests/*                  /404.html   404!
+/docs/*                  /404.html   404!
+/package.json             /404.html   404!
+/package-lock.json        /404.html   404!
+/_redirects               /404.html   404!
+/_headers                 /404.html   404!
