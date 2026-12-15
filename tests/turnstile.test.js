@@ -20,7 +20,7 @@ function exercise(file, fields, decision, options = {}) {
   }};
   const context = {
     PropertiesService:{getScriptProperties:()=>({getProperty:key=>key==='TURNSTILE_SECRET_KEY'?
-      (options.missingSecret?'':'synthetic-secret'):'fixture-folder'})},
+      (options.missingSecret?'':'synthetic-secret'):(options.noFolder?'':'fixture-folder')})},
     LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})},
     ContentService:{createTextOutput:s=>({setMimeType:()=>JSON.parse(s)}), MimeType:{JSON:'json'}},
     UrlFetchApp:{fetch:(url, req)=>{
@@ -33,7 +33,7 @@ function exercise(file, fields, decision, options = {}) {
     SpreadsheetApp:{openById:()=>({getSheetByName:()=>sheet,getUrl:()=>'https://example.invalid'})},
     MailApp:{sendEmail:m=>{assert.ok(!JSON.stringify(m).includes('synthetic-token'));writes.emails++;}},
     Utilities:{base64Decode:()=>[37,80,68,70,45],newBlob:()=>({})},
-    DriveApp:{getFolderById:()=>({createFile:()=>{writes.files++;return {getUrl:()=>'https://example.invalid/test.pdf'};}})}
+    DriveApp:{getFolderById:()=>({isTrashed:()=>!!options.trash,createFile:()=>{writes.files++;return {getUrl:()=>'https://example.invalid/test.pdf'};}})}
   };
   vm.createContext(context);
   vm.runInContext(read(file),context,{timeout:1000});
@@ -79,3 +79,12 @@ test('Each public widget supplies its server action',()=>{
   assert.ok(main.includes("'turnstile-midcap', 'midcap-form'"));
   assert.match(main,/turnstile\.render\(slot, \{[^}]*\baction,/);
 });
+
+for (const option of ['noFolder','trash']) {
+  test('No application saved if the pinned folder is unavailable: '+option,()=>{
+    const [action,file,fields]=fixtures[3];
+    const {response,writes}=exercise(file,fields,{hostname:'www.key2nesthomeloans.com',action,success:true},{[option]:true});
+    assert.equal(response.ok,false);
+    assert.deepEqual(writes,{rows:0,files:0,emails:0});
+  });
+}

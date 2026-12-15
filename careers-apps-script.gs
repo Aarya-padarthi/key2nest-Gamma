@@ -11,33 +11,10 @@
  *   5. Returns JSON {ok:true} — careers.js reads this real verdict, so the
  *      applicant only sees success when the application actually landed.
  *
- * SETUP (one time). The script targets the careers sheet by its SHEET_ID below,
- * so it writes to that exact spreadsheet whether you bind the script to the
- * sheet or run it as a standalone project. Binding is simplest:
- *   1. Open the sheet (SHEET_ID below) → Extensions → Apps Script.
- *   2. Replace the default code with this file's contents. Save.
- *   3. Project Settings (gear) → Script Properties → Add property:
- *        TURNSTILE_SECRET_KEY = <the Cloudflare Turnstile secret>
- *      (Same secret as the contact-form script.)
- *   4. In the editor, select the function `setup` → Run. Grant the
- *      Sheets/Drive/Mail permissions when prompted. This creates the
- *      "Applications" tab, headers, status dropdown, and the resume folder.
- *   5. Deploy → New deployment → type "Web app":
- *        Execute as: Me · Who has access: Anyone
- *      Copy the /exec URL. Open it in a private window: it must show
- *      {"ok":true,...,"checks":{"sheet":true,"turnstileSecret":true,"resumeFolder":true}}
- *   6. Paste that URL into the k2n-careers-endpoint <meta> tag in careers.html
- *      (the single place both careers forms read it from), commit, deploy.
- *
- * "Execute as: Me" means the script reads and writes the sheet and the résumé
- * folder with the owner's access. The sheet and folder stay Restricted: the
- * public can only call doGet/doPost, never open the files.
- * Never archive the deployment in use — the /exec URL then returns Google's
- * "file does not exist" 404. Update it with Manage deployments → Edit →
- * Version: New version, which keeps the same URL.
- *
- * To change the notification email later: edit NOTIFY_EMAIL below, then
- * Deploy → Manage deployments → edit → New version (the /exec URL keeps).
+ * Private recovery for the existing Applications tab. Configure only in
+ * the script's private settings. RESUME_FOLDER_ID must point to the existing
+ * private resume folder. TURNSTILE_SECRET_KEY must belong to the website widget.
+ * This version does not create or reformat sheets, or search for fallback folders.
  */
 
 const NOTIFY_EMAIL = 'admin@key2nesthomeloans.com';
@@ -46,7 +23,6 @@ const NOTIFY_EMAIL = 'admin@key2nesthomeloans.com';
 // https://docs.google.com/spreadsheets/d/1CsqHDqzYYPPv35H1szFWd2fo7SACY0xA2kDB_PcrcHc/edit
 const SHEET_ID = '1CsqHDqzYYPPv35H1szFWd2fo7SACY0xA2kDB_PcrcHc';
 const SHEET_NAME = 'Applications';
-const FOLDER_NAME = 'Key2Nest – Resumes';
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME = {
   'application/pdf': '.pdf',
@@ -58,38 +34,12 @@ const HEADERS = [
   'Timestamp', 'Role', 'Full Name', 'Email', 'Phone', 'City, State',
   'NMLS ID', 'Resume', 'Message', 'Source', 'Status', 'Reviewed by', 'Notes'
 ];
-const STATUS_VALUES = ['New', 'Reviewed', 'Interview', 'Offer', 'Hired', 'Declined'];
 
-/** Run once manually after pasting the script: builds the tab + folder. */
-function setup() {
-  const ss = SpreadsheetApp.openById(SHEET_ID);
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) sheet = ss.insertSheet(SHEET_NAME);
-  const head = sheet.getRange(1, 1, 1, HEADERS.length);
-  head.setValues([HEADERS]).setFontWeight('bold');
-  sheet.setFrozenRows(1);
-  const statusCol = HEADERS.indexOf('Status') + 1;
-  const rule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(STATUS_VALUES, true).setAllowInvalid(false).build();
-  sheet.getRange(2, statusCol, sheet.getMaxRows() - 1, 1).setDataValidation(rule);
-  getResumeFolder(); // creates the private Drive folder if missing and pins its ID
-}
-
-/**
- * Résumé folder. Pinned by ID (script property RESUME_FOLDER_ID, written by
- * setup()) so a second folder with the same name can never receive résumés.
- * The folder is created in the script owner's My Drive and is NOT shared:
- * résumés inherit its private permissions. Share it only with named people.
- */
 function getResumeFolder() {
-  const props = PropertiesService.getScriptProperties();
-  const id = props.getProperty('RESUME_FOLDER_ID');
-  if (id) {
-    try { return DriveApp.getFolderById(id); } catch (e) { /* deleted or no access: fall through */ }
-  }
-  const it = DriveApp.getFoldersByName(FOLDER_NAME);
-  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
-  props.setProperty('RESUME_FOLDER_ID', folder.getId());
+  const id = PropertiesService.getScriptProperties().getProperty('RESUME_FOLDER_ID');
+  if (!id) throw new Error('Resume storage is not configured.');
+  const folder = DriveApp.getFolderById(id);
+  if (!folder || folder.isTrashed()) throw new Error('Resume storage is unavailable.');
   return folder;
 }
 
@@ -105,8 +55,7 @@ function doGet() {
   try { checks.sheet = !!SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME); } catch (e) {}
   try { checks.turnstileSecret = !!PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET_KEY'); } catch (e) {}
   try {
-    const id = PropertiesService.getScriptProperties().getProperty('RESUME_FOLDER_ID');
-    checks.resumeFolder = !!(id && DriveApp.getFolderById(id));
+    checks.resumeFolder = !!getResumeFolder();
   } catch (e) {}
   const ok = checks.sheet && checks.turnstileSecret && checks.resumeFolder;
   return json({ ok: ok, service: 'key2nest-careers', version: 'rev76', checks: checks });
@@ -170,7 +119,7 @@ function handlePost(e) {
     // applicant (email) + same role is a duplicate; other roles are allowed.
     const ss = SpreadsheetApp.openById(SHEET_ID);
     const sheet = ss.getSheetByName(SHEET_NAME);
-    if (!sheet) return json({ ok: false, error: 'Sheet not set up — run setup() first.' });
+    if (!sheet) return json({ ok: false, error: 'Application storage unavailable.' });
     if (isDuplicate(sheet, data.email, data.role)) {
       return json({ ok: false, code: 'duplicate', error: 'We have already received your application for this role.' });
     }
@@ -238,7 +187,7 @@ function handleInterest(data) {
   }
   const ss = SpreadsheetApp.openById(SHEET_ID);
   const sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) return json({ ok: false, error: 'Sheet not set up — run setup() first.' });
+  if (!sheet) return json({ ok: false, error: 'Application storage unavailable.' });
 
   const safe = (s) => String(s || '').replace(/[^\w .,'@()+-]/g, ' ').trim().slice(0, 200);
   const chosenRole = safe(data.role || '').trim() || 'General';
