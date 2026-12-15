@@ -619,6 +619,9 @@ test('K2N-016: all nine officers — A→Z roster, contacts, NMLS links and veri
     assert.ok(await p.locator('[data-drawer-photo]').evaluate((i) => i.naturalWidth > 0), `${slug}: portrait loads`);
     if (slug === 'sreenatha') {
       assert.equal(nmls, '2798284');
+      assert.equal(await p.locator('[data-drawer-bio] p:visible').count(), 2);
+      assert.match(await text(p, '[data-drawer-bio]'), /known as Sree/);
+      assert.ok(await p.locator('#member-drawer a[href="https://wa.me/19195253085"]').isVisible());
       assert.match(await text(p, '#member-drawer'), /Sreenatha Reddy Middhi[\s\S]*Mortgage Loan Originator/);
       assert.ok(await p.locator('#member-drawer a[href="tel:+19195253085"]').isVisible());
       assert.match(await text(p, '#member-drawer a[href="tel:+19195253085"]'), /\+1 \(919\) 525-3085/);
@@ -648,6 +651,9 @@ test('digital business cards: every officer — contacts, vCard download, QR cod
     assert.equal(await p.locator('a[href^="tel:"]').first().getAttribute('href'), 'tel:' + ld.telephone, `${slug}: call`);
     assert.equal(await p.locator('a[href^="mailto:"]').first().getAttribute('href'), 'mailto:' + ld.email, `${slug}: email`);
     assert.ok(await p.locator('img').first().evaluate((i) => i.complete && i.naturalWidth > 0), `${slug}: portrait loads`);
+    if (slug === 'sreenatha') {
+      assert.ok(await p.locator('a[href="https://wa.me/19195253085"]').isVisible());
+    }
     const vcfHref = await p.locator('a.save').getAttribute('href');
     assert.equal(vcfHref, `/cards/vcards/${slug}.vcf`);
     const vcf = await (await p.request.get(BASE + vcfHref)).text();

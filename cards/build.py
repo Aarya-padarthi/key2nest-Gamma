@@ -153,6 +153,8 @@ PEOPLE = [
         "photo": "Sreenatha.webp",
         "phone": "+19195253085", "phone_display": "+1 (919) 525-3085",
         "email": "middhis@key2nesthomeloans.com",
+        "whatsapp": "19195253085",
+        "bio": "Sreenatha Reddy Middhi, known as Sree, helps first-time buyers and homeowners compare mortgage options at Key2Nest Home Loans. He walks you through how the down payment, interest rate and closing costs affect what you’ll pay upfront and each month.\n\nIf you’re considering refinancing, Sree can help you weigh the potential monthly savings against the cost of the new loan. From your first conversation through closing, he explains what documents you’ll need and what comes next.",
     },
     {
         "slug": "imaad",
