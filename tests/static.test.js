@@ -307,3 +307,14 @@ test('team page: every officer has a plain link to their profile page, matching 
   assert.deepEqual([...links].sort(), [...roster].sort());
   links.forEach(([slug, , nmls]) => assert.ok(read(`cards/${slug}/index.html`).includes(`/INDIVIDUAL/${nmls}`), `${slug}: same NMLS ID on the profile page`));
 });
+
+test('homepage: each team card links to that officer\'s profile page', () => {
+  const cards = [...read('index.html').matchAll(/<article class="team-card"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  assert.equal(cards.length, 5);
+  cards.forEach((c) => {
+    const slug = c.match(/href="\/team\/([a-z]+)" class="team-contact-line"/);
+    assert.ok(slug, 'profile link present');
+    const nmls = c.match(/NMLS #(\d+)/)[1];
+    assert.ok(read(`cards/${slug[1]}/index.html`).includes(`/INDIVIDUAL/${nmls}`), `${slug[1]}: the link goes to the same officer`);
+  });
+});
