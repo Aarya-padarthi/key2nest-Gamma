@@ -206,7 +206,8 @@ test('KAGE-managed redirects are intact', () => {
 
 test('sitemap lists exactly the indexable pages; robots points at it', () => {
   const locs = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].replace('https://www.key2nesthomeloans.com', '') || '/').sort();
-  const expected = PAGES.filter((p) => p !== '404.html').map((p) => (p === 'index.html' ? '/' : '/' + p.replace('.html', ''))).sort();
+  const expected = [...PAGES.filter((p) => p !== '404.html').map((p) => (p === 'index.html' ? '/' : '/' + p.replace('.html', ''))),
+    ...CARDS.map((c) => '/team/' + c.split('/')[1])].sort();   // each officer's profile page is indexable
   assert.deepEqual(locs, expected);
   assert.match(read('robots.txt'), /Sitemap: https:\/\/www\.key2nesthomeloans\.com\/sitemap\.xml/);
 });
@@ -295,6 +296,27 @@ test('state disclosures match the licensed footprint and corporate address', () 
     assert.equal((record.match(/<h3>/g) || []).length, 4);
   }
   assert.doesNotMatch(page, /BK-BR-2018390/);
+});
+
+test('team page: every officer has a plain link to their profile page, matching the roster', () => {
+  const html = read('team.html');
+  const roster = [...html.matchAll(/slug: '([a-z]+)',[\s\S]*?displayName: (?:'([^']+)'|"([^"]+)"),[\s\S]*?nmls: '(\d+)'/g)].map((m) => [m[1], m[2] || m[3], m[4]]);
+  assert.equal(roster.length, CARDS.length);
+  const nav = html.match(/<nav class="member-links"[\s\S]*?<\/nav>/)[0];
+  const links = [...nav.matchAll(/<a class="link-brass" href="\/team\/([a-z]+)">([^<]+)<\/a> <span class="member-links-nmls">NMLS&nbsp;#(\d+)<\/span>/g)].map((m) => [m[1], m[2], m[3]]);
+  assert.deepEqual([...links].sort(), [...roster].sort());
+  links.forEach(([slug, , nmls]) => assert.ok(read(`cards/${slug}/index.html`).includes(`/INDIVIDUAL/${nmls}`), `${slug}: same NMLS ID on the profile page`));
+});
+
+test('homepage: each team card links to that officer\'s profile page', () => {
+  const cards = [...read('index.html').matchAll(/<article class="team-card"[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  assert.equal(cards.length, 5);
+  cards.forEach((c) => {
+    const slug = c.match(/href="\/team\/([a-z]+)" class="team-contact-line"/);
+    assert.ok(slug, 'profile link present');
+    const nmls = c.match(/NMLS #(\d+)/)[1];
+    assert.ok(read(`cards/${slug[1]}/index.html`).includes(`/INDIVIDUAL/${nmls}`), `${slug[1]}: the link goes to the same officer`);
+  });
 });
 
 test('measurement: every page that loads analytics loads track.js, and it sends no contact detail', () => {
