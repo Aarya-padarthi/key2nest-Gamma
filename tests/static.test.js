@@ -327,3 +327,14 @@ test('measurement: every page that loads analytics loads track.js, and it sends 
   assert.doesNotMatch(src, /href\s*[,}]|textContent|innerText|\.value\b/, 'track.js never forwards a link target or typed text');
   assert.doesNotMatch(src, /generate_lead/, 'a click is not a lead');
 });
+
+test('draft pages stay out of search: noindex, not in the sitemap, not linked from any live page', () => {
+  const dir = path.join(ROOT, 'loans');
+  const drafts = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith('.html')) : [];
+  drafts.filter((f) => read(`loans/${f}`).includes('program-draft-banner')).forEach((f) => {
+    const url = `/loans/${f.replace(/\.html$/, '')}`;
+    assert.match(read(`loans/${f}`), /<meta name="robots" content="noindex, nofollow" \/>/, `${f} is noindex`);
+    assert.ok(!read('sitemap.xml').includes(url), `${url} is not in the sitemap`);
+    [...PAGES, ...CARDS].forEach((p) => assert.ok(!read(p).includes(`"${url}`), `${p} does not link to ${url}`));
+  });
+});
