@@ -975,3 +975,43 @@ test('hover effects never crash the renderer (team photos, licence map)', async 
 });
 
 test(`engine under test: ${BROWSER}`, () => {});
+
+// ---------------------------------------------------------------------------
+test('measurement: contact and Apply clicks are reported once, by kind, with no contact detail', async () => {
+  const events = (page) => page.evaluate(() => (window.dataLayer || []).filter((a) => a[0] === 'event').map((a) => [a[1], a[2]]));
+  const click = (page, sel, times = 1) => page.evaluate(([q, n]) => {
+    const a = document.querySelector(q);
+    if (!a) return false;
+    a.addEventListener('click', (e) => e.preventDefault());      // measure the click without leaving the page
+    for (let i = 0; i < n; i += 1) a.click();
+    return true;
+  }, [sel, times]);
+
+  let s = await open(browser);
+  await s.page.goto(`${BASE}/cards/vivek/`, { waitUntil: 'load' });
+  for (const sel of ['a[href^="tel:"]', 'a[href^="mailto:"]', 'a[href^="https://wa.me/"]']) assert.ok(await click(s.page, sel), `card has ${sel}`);
+  assert.ok(await click(s.page, 'a[href*="my1003app.com"]', 2), 'card has an Apply link');           // a double tap
+  let got = await events(s.page);
+  assert.deepEqual(got, [
+    ['contact_click', { method: 'phone', source: 'digital_card' }],
+    ['contact_click', { method: 'email', source: 'digital_card' }],
+    ['contact_click', { method: 'whatsapp', source: 'digital_card' }],
+    ['apply_now_click', { nmls: '2331676', source: 'digital_card' }],
+  ]);
+  assert.doesNotMatch(JSON.stringify(got), /@|\+?\d{10,}/, 'no address or phone number is sent');
+  assert.deepEqual(s.state.log.errors, []);
+  await s.ctx.close();
+
+  s = await open(browser);
+  await s.page.goto(`${BASE}/`, { waitUntil: 'load' });
+  await settle(s.page);
+  assert.ok(await click(s.page, 'a[href^="tel:"]'));
+  assert.ok(await click(s.page, 'a.team-card-apply'), 'home has a team-card Apply link');
+  got = await events(s.page);
+  assert.deepEqual(got.filter((e) => e[0] === 'contact_click'), [['contact_click', { method: 'phone', source: 'home' }]]);
+  const applies = got.filter((e) => e[0] === 'apply_now_click');
+  assert.equal(applies.length, 1, 'a team-card Apply click is reported once, by its own handler');
+  assert.equal(applies[0][1].source, 'team_card');
+  assert.equal(got.filter((e) => e[0] === 'generate_lead').length, 0, 'a click is never reported as a lead');
+  await s.ctx.close();
+});

@@ -317,4 +317,12 @@ test('homepage: each team card links to that officer\'s profile page', () => {
     const nmls = c.match(/NMLS #(\d+)/)[1];
     assert.ok(read(`cards/${slug[1]}/index.html`).includes(`/INDIVIDUAL/${nmls}`), `${slug[1]}: the link goes to the same officer`);
   });
+
+test('measurement: every page that loads analytics loads track.js, and it sends no contact detail', () => {
+  [...PAGES, ...CARDS].filter((f) => read(f).includes("gtag('config'")).forEach((f) => {
+    assert.equal((read(f).match(/<script src="\/track\.js\?v=rev\d+" defer><\/script>/g) || []).length, 1, `${f} loads track.js once`);
+  });
+  const src = read('track.js');
+  assert.doesNotMatch(src, /href\s*[,}]|textContent|innerText|\.value\b/, 'track.js never forwards a link target or typed text');
+  assert.doesNotMatch(src, /generate_lead/, 'a click is not a lead');
 });
