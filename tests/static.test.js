@@ -68,7 +68,13 @@ test('homepage <title>, meta description and JSON-LD areaServed agree with the l
   const n = title.match(/(\d+) States/);
   if (n) assert.equal(+n[1], LICENSED.length, 'count in <title>');
   const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
-  assert.deepEqual(namesIn(desc), licensedNames, 'meta description');
+  // The description either lists every licensed state or gives the count; a count must match the list,
+  // and any state it names must be a licensed one.
+  const dn = desc.match(/(?:licensed in|in) (\d+) (?:licensed )?states/i);
+  if (dn) {
+    assert.equal(+dn[1], LICENSED.length, 'count in meta description');
+    namesIn(desc).forEach((s) => assert.ok(licensedNames.includes(s), `meta description names ${s}`));
+  } else assert.deepEqual(namesIn(desc), licensedNames, 'meta description');
   for (const prop of ['og:title', 'twitter:title']) {
     const v = html.match(new RegExp(`(?:property|name)="${prop}" content="([^"]*)"`))[1];
     const codes = (v.split('Licensed in')[1] || '').match(/\b[A-Z]{2}\b/g) || [];
