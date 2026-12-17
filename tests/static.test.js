@@ -327,3 +327,19 @@ test('measurement: every page that loads analytics loads track.js, and it sends 
   assert.doesNotMatch(src, /href\s*[,}]|textContent|innerText|\.value\b/, 'track.js never forwards a link target or typed text');
   assert.doesNotMatch(src, /generate_lead/, 'a click is not a lead');
 });
+
+test('draft pages stay out of search: noindex, not in the sitemap, not linked from any live page', () => {
+  const drafts = ['loans', 'locations/texas'].flatMap((d) => (fs.existsSync(path.join(ROOT, d)) ? fs.readdirSync(path.join(ROOT, d)) : [])
+    .filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`)).filter((f) => read(f).includes('program-draft-banner'));
+  drafts.forEach((f) => {
+    const url = `/${f.replace(/\.html$/, '')}`;
+    assert.match(read(f), /<meta name="robots" content="noindex, nofollow" \/>/, `${f} is noindex`);
+    assert.ok(!read('sitemap.xml').includes(url), `${url} is not in the sitemap`);
+    [...PAGES, ...CARDS].forEach((p) => assert.ok(!read(p).includes(`"${url}`), `${p} does not link to ${url}`));
+  });
+  // a location page never claims an office anywhere but the real one
+  drafts.filter((f) => f.startsWith('locations/')).forEach((f) => {
+    const offices = read(f).match(/\d{3,5} [A-Z][a-z]+ (?:Dr|St|Rd|Ave|Blvd|Pkwy|Ln)\b[^<]{0,40}/g) || [];
+    offices.forEach((o) => assert.match(o, /^2120 Prairie Dr/, `${f}: unexpected street address "${o}"`));
+  });
+});
