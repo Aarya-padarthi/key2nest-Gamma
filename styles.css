@@ -6201,3 +6201,10 @@ html[data-theme="light"] .section-contact .contact-card-label { color: rgba(11, 
 .member-links li { font-size: 15px; line-height: 1.5; }
 .member-links-nmls { margin-left: 6px; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
 .member-drawer-profile { margin: 18px 0 0; font-size: 15px; }
+
+/* Loan program pages */
+.program-body { max-width: 760px; }
+.program-body .section-title { font-size: clamp(26px, 3vw, 36px); }
+.program-body p { margin: 18px 0 0; font-size: 17px; line-height: 1.7; color: var(--text-secondary); }
+.program-disclaimer { margin: 36px 0 0; max-width: 760px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.program-draft-banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9998; padding: 10px 16px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #0B1A2E; background: #F2C94C; }
