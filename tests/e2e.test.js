@@ -988,7 +988,7 @@ test('measurement: contact and Apply clicks are reported once, by kind, with no 
   }, [sel, times]);
 
   let s = await open(browser);
-  await s.page.goto(`${BASE}/cards/vivek/`, { waitUntil: 'load' });
+  await s.page.goto(`${BASE}/team/vivek`, { waitUntil: 'load' });                    // the address behind the printed QR codes
   for (const sel of ['a[href^="tel:"]', 'a[href^="mailto:"]', 'a[href^="https://wa.me/"]']) assert.ok(await click(s.page, sel), `card has ${sel}`);
   assert.ok(await click(s.page, 'a[href*="my1003app.com"]', 2), 'card has an Apply link');           // a double tap
   let got = await events(s.page);
@@ -1001,6 +1001,14 @@ test('measurement: contact and Apply clicks are reported once, by kind, with no 
   assert.doesNotMatch(JSON.stringify(got), /@|\+?\d{10,}/, 'no address or phone number is sent');
   assert.deepEqual(s.state.log.errors, []);
   await s.ctx.close();
+
+  for (const [path, source] of [['/cards/vivek/', 'digital_card'], ['/team', 'team_page']]) {
+    s = await open(browser);
+    await s.page.goto(BASE + path, { waitUntil: 'load' });
+    assert.ok(await click(s.page, 'a[href^="tel:"]'), `${path} has a phone link`);
+    assert.deepEqual((await events(s.page)).filter((e) => e[0] === 'contact_click'), [['contact_click', { method: 'phone', source }]], path);
+    await s.ctx.close();
+  }
 
   s = await open(browser);
   await s.page.goto(`${BASE}/`, { waitUntil: 'load' });

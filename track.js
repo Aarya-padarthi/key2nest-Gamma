@@ -8,7 +8,8 @@
   var seen = new WeakMap();
   function source() {
     var p = location.pathname;
-    if (p.indexOf('/cards/') === 0) return 'digital_card';
+    // A digital card is served at /team/<name> (the printed QR address) and at /cards/<name>/.
+    if (p.indexOf('/cards/') === 0 || /^\/team\/[^/]+/.test(p)) return 'digital_card';
     if (p.indexOf('/team') === 0) return 'team_page';
     if (p === '/' || p === '/index.html') return 'home';
     return 'page';
