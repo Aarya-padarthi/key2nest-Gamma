@@ -216,6 +216,22 @@
     <section id="team-directory" class="section">
       <div class="mx-auto max-w-site px-5 md:px-8 pb-20 md:pb-28">
         <div id="member-grid" class="member-grid" aria-label="Key2Nest team directory"></div>
+        <!-- Plain links to each profile page: reachable without JavaScript and by search engines.
+             Keep in step with the members array below (tests/static.test.js checks it). -->
+        <nav class="member-links" aria-labelledby="member-links-h">
+          <h2 id="member-links-h" class="member-links-h">Profiles and contact cards</h2>
+          <ul>
+            <li><a class="link-brass" href="/team/vivek">Sai Vivek Boddu</a> <span class="member-links-nmls">NMLS&nbsp;#2331676</span></li>
+            <li><a class="link-brass" href="/team/naveen">Naveen Cheedhalla</a> <span class="member-links-nmls">NMLS&nbsp;#2666486</span></li>
+            <li><a class="link-brass" href="/team/imaad">Imaad Ghouri</a> <span class="member-links-nmls">NMLS&nbsp;#2907111</span></li>
+            <li><a class="link-brass" href="/team/rj">(RJ) Venkata Rajaneesh Jandhyam</a> <span class="member-links-nmls">NMLS&nbsp;#2142434</span></li>
+            <li><a class="link-brass" href="/team/lakshmi">Sreelakshmi Jasti</a> <span class="member-links-nmls">NMLS&nbsp;#2565439</span></li>
+            <li><a class="link-brass" href="/team/sreenatha">Sreenatha Reddy Middhi</a> <span class="member-links-nmls">NMLS&nbsp;#2798284</span></li>
+            <li><a class="link-brass" href="/team/sindhura">Sindhura Purumandla</a> <span class="member-links-nmls">NMLS&nbsp;#2814496</span></li>
+            <li><a class="link-brass" href="/team/sridhar">Sridhar Sannidhi</a> <span class="member-links-nmls">NMLS&nbsp;#2811504</span></li>
+            <li><a class="link-brass" href="/team/sreedhar">Sreedhar Seelam</a> <span class="member-links-nmls">NMLS&nbsp;#2085620</span></li>
+          </ul>
+        </nav>
       </div>
     </section>
 
@@ -247,6 +263,7 @@
         </div>
         <div class="member-drawer-bio" data-drawer-bio></div>
         <ul class="member-drawer-contact" data-drawer-contact aria-label="Contact"></ul>
+        <p class="member-drawer-profile"><a class="link-brass" data-drawer-profile href="/team">Profile page and contact card →</a></p>
         <a class="btn btn-primary member-drawer-apply" data-drawer-apply href="#" target="_blank" rel="noopener" hidden>Apply Now</a>
       </div>
     </aside>
@@ -534,6 +551,8 @@
           ? `<a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/INDIVIDUAL/${escape(m.nmls)}" target="_blank" rel="noopener">NMLS&nbsp;#${escape(m.nmls)}</a>`
           : '';
         nmlsEl.hidden = !m.nmls;
+        const profileEl = drawer.querySelector('[data-drawer-profile]');
+        if (profileEl) profileEl.href = `/team/${m.slug}`;
         bioEl.innerHTML = (m.bio || '')
           .split(/\n\s*\n/)
           .map((p) => p.trim())
@@ -670,6 +689,6 @@
     })();
   </script>
   <script src="licensed-states.js?v=rev76" defer></script>
-  <script src="/track.js?v=rev77" defer></script>
+  <script src="/track.js?v=rev78" defer></script>
 </body>
 </html>
