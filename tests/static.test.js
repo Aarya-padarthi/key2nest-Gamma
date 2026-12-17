@@ -317,6 +317,7 @@ test('homepage: each team card links to that officer\'s profile page', () => {
     const nmls = c.match(/NMLS #(\d+)/)[1];
     assert.ok(read(`cards/${slug[1]}/index.html`).includes(`/INDIVIDUAL/${nmls}`), `${slug[1]}: the link goes to the same officer`);
   });
+});
 
 test('measurement: every page that loads analytics loads track.js, and it sends no contact detail', () => {
   [...PAGES, ...CARDS].filter((f) => read(f).includes("gtag('config'")).forEach((f) => {
