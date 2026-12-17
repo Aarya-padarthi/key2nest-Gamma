@@ -296,3 +296,12 @@ test('state disclosures match the licensed footprint and corporate address', () 
   }
   assert.doesNotMatch(page, /BK-BR-2018390/);
 });
+
+test('measurement: every page that loads analytics loads track.js, and it sends no contact detail', () => {
+  [...PAGES, ...CARDS].filter((f) => read(f).includes("gtag('config'")).forEach((f) => {
+    assert.equal((read(f).match(/<script src="\/track\.js\?v=rev\d+" defer><\/script>/g) || []).length, 1, `${f} loads track.js once`);
+  });
+  const src = read('track.js');
+  assert.doesNotMatch(src, /href\s*[,}]|textContent|innerText|\.value\b/, 'track.js never forwards a link target or typed text');
+  assert.doesNotMatch(src, /generate_lead/, 'a click is not a lead');
+});
