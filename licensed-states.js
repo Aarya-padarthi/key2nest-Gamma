@@ -7,7 +7,7 @@
    │   • the map on the homepage (state lights up, count goes up)          │
    │   • the state badges and the big number beside the map                │
    │   • every "Licensed in …" line in page bodies and footers             │
-   │   • the FAQ answer, the "sixteen states" wording, the Careers stat    │
+   │   • the FAQ answer, the "seventeen states" wording, the Careers stat    │
    │                                                                       │
    │ Search engines read the page <title>/<meta> tags and the JSON-LD      │
    │ blocks without running scripts, so those are plain text in the HTML   │
@@ -21,7 +21,7 @@
 
   var LICENSED = [
     'AL', 'AR', 'AZ', 'CA', 'CO', 'CT', 'FL', 'GA',
-    'IL', 'IN', 'KS', 'NJ', 'OK', 'SC', 'TN', 'TX',
+    'IL', 'IN', 'KS', 'NJ', 'OK', 'PA', 'SC', 'TN', 'TX',
   ];
 
   var NAMES = {
