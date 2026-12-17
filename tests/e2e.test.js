@@ -682,14 +682,14 @@ test('digital business cards: every officer — contacts, vCard download, QR cod
   await s.ctx.close();
 });
 
-test('licensing directory: 16 states, search by name or code, expand by keyboard', async () => {
+test('licensing directory: 17 states, search by name or code, expand by keyboard', async () => {
   const s = await open(browser);
   const p = s.page;
   await p.goto(BASE + '/licensing-disclaimer', { waitUntil: 'load' });
   const visible = () => p.$$eval('.licenses details', (ds) => ds.filter((d) => !d.hidden).map((d) => d.dataset.state));
   const status = () => text(p, '#lookup output');
   assert.ok(await p.locator('#lookup').isVisible(), 'search is offered when JavaScript runs');
-  assert.equal((await visible()).length, 16); assert.equal(await status(), '16 states');
+  assert.equal((await visible()).length, 17); assert.equal(await status(), '17 states');
   assert.ok((await visible()).includes('IL'), 'Illinois is listed');
   assert.equal(await p.locator('label[for="state-search"]').count(), 1, 'search field is labelled');
   await p.fill('#state-search', 'tx');
@@ -703,7 +703,7 @@ test('licensing directory: 16 states, search by name or code, expand by keyboard
   await p.fill('#state-search', 'zz');
   assert.deepEqual(await visible(), []); assert.match(await status(), /No match/);
   await p.fill('#state-search', '');
-  assert.equal((await visible()).length, 16, 'clearing the search restores every state');
+  assert.equal((await visible()).length, 17, 'clearing the search restores every state');
   // Expand and collapse with the keyboard.
   const socials = p.locator('.footer-socials a');
   assert.equal(await socials.count(), 2);
@@ -722,7 +722,7 @@ test('licensing directory: 16 states, search by name or code, expand by keyboard
     regulator: row.lastElementChild.textContent.trim().replace(/\s+/g, ' '),
     name: row.lastElementChild.querySelector('a[href^="https://"]').textContent,
   })));
-  assert.equal(records.length, 16);
+  assert.equal(records.length, 17);
   for (const row of records) {
     assert.equal(row.address, '2120 Prairie Dr, #903, Prosper, TX 75078');
     assert.equal(row.regulator, 'Regulator ' + row.name);
@@ -738,8 +738,8 @@ test('homepage interactions: FAQ, testimonial drawer, founder profile, states ma
   const faqs = p.locator('#faq details.faq-item');
   assert.equal(await faqs.count(), 6);
   for (let i = 0; i < 6; i++) { await faqs.nth(i).locator('summary').click(); assert.ok(await faqs.nth(i).evaluate((d) => d.open)); }
-  assert.match(await faqs.first().textContent(), /sixteen states/);
-  assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '16');
+  assert.match(await faqs.first().textContent(), /seventeen states/);
+  assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '17');
   assert.deepEqual(await p.locator('.states-legend-item').allTextContents(), ['Licensed']);
   assert.equal(await p.locator('.states-legend-swatch.is-on').count(), 1);
   assert.ok(await p.locator('#states svg path, #states svg g').count() > 20, 'state map drawn');

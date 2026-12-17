@@ -280,6 +280,9 @@ test('state disclosures match the licensed footprint and corporate address', () 
     KS: "MC.0027797",
     NJ: null,
     OK: "MB018486",
+    // Pennsylvania: approval is owner-confirmed (17 Dec 2026). The licence number has NOT been supplied; this
+    // placeholder must be replaced with the number from NMLS Consumer Access before the change is released.
+    PA: "To be added from the NMLS Consumer Access record.",
     SC: null,
     TN: "2819804",
     TX: null,
