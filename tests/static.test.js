@@ -308,3 +308,12 @@ test('business entity: hours and map link in structured data match the visible c
   assert.ok(org.founder.sameAs[0].includes('/INDIVIDUAL/2331676'), 'the founder licence record is attached to the person');
   assert.ok(!org.sameAs.some((u) => u.includes('/INDIVIDUAL/')), 'a person\'s licence record is not listed as the company');
 });
+
+test('measurement: every page that loads analytics loads track.js, and it sends no contact detail', () => {
+  [...PAGES, ...CARDS].filter((f) => read(f).includes("gtag('config'")).forEach((f) => {
+    assert.equal((read(f).match(/<script src="\/track\.js\?v=rev\d+" defer><\/script>/g) || []).length, 1, `${f} loads track.js once`);
+  });
+  const src = read('track.js');
+  assert.doesNotMatch(src, /href\s*[,}]|textContent|innerText|\.value\b/, 'track.js never forwards a link target or typed text');
+  assert.doesNotMatch(src, /generate_lead/, 'a click is not a lead');
+});
