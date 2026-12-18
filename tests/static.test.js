@@ -68,7 +68,13 @@ test('homepage <title>, meta description and JSON-LD areaServed agree with the l
   const n = title.match(/(\d+) States/);
   if (n) assert.equal(+n[1], LICENSED.length, 'count in <title>');
   const desc = html.match(/<meta name="description" content="([^"]*)"/)[1];
-  assert.deepEqual(namesIn(desc), licensedNames, 'meta description');
+  // The description either lists every licensed state or gives the count; a count must match the list,
+  // and any state it names must be a licensed one.
+  const dn = desc.match(/(?:licensed in|in) (\d+) (?:licensed )?states/i);
+  if (dn) {
+    assert.equal(+dn[1], LICENSED.length, 'count in meta description');
+    namesIn(desc).forEach((s) => assert.ok(licensedNames.includes(s), `meta description names ${s}`));
+  } else assert.deepEqual(namesIn(desc), licensedNames, 'meta description');
   for (const prop of ['og:title', 'twitter:title']) {
     const v = html.match(new RegExp(`(?:property|name)="${prop}" content="([^"]*)"`))[1];
     const codes = (v.split('Licensed in')[1] || '').match(/\b[A-Z]{2}\b/g) || [];
@@ -296,6 +302,18 @@ test('state disclosures match the licensed footprint and corporate address', () 
     assert.equal((record.match(/<h3>/g) || []).length, 4);
   }
   assert.doesNotMatch(page, /BK-BR-2018390/);
+});
+
+test('business entity: hours and map link in structured data match the visible contact section', () => {
+  const html = read('index.html');
+  const org = jsonLd(html).find((d) => d['@id'] === 'https://www.key2nesthomeloans.com/#organization');
+  assert.ok(org, 'organization entity present');
+  assert.match(org.hasMap, /^https:\/\/maps\.app\.goo\.gl\//);
+  assert.deepEqual(org.openingHoursSpecification.map((h) => [h.dayOfWeek.join(','), h.opens, h.closes]), [['Monday,Tuesday,Wednesday,Thursday,Friday', '09:00', '17:00']]);
+  assert.ok(strip(html).includes('Monday–Friday, 9 AM–5 PM Central. Closed Saturday and Sunday.'), 'the same hours are shown to visitors');
+  assert.equal(org.aggregateRating, undefined, 'no self-serving review rating markup');
+  assert.ok(org.founder.sameAs[0].includes('/INDIVIDUAL/2331676'), 'the founder licence record is attached to the person');
+  assert.ok(!org.sameAs.some((u) => u.includes('/INDIVIDUAL/')), 'a person\'s licence record is not listed as the company');
 });
 
 test('team page: every officer has a plain link to their profile page, matching the roster', () => {
