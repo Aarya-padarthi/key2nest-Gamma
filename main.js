@@ -325,16 +325,8 @@
       });
     }
 
-    // The hero intro only exists on the homepage — on other pages there is
-    // nothing to animate (and GSAP would log "target not found" for each line).
-    // Each step runs only if its element is on the page — GSAP otherwise logs
-    // "target not found" (e.g. this homepage hero has no .hero-eyebrow).
-    const heroTL = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    const step = (sel, vars, pos) => { if (document.querySelector(sel)) heroTL.to(sel, vars, pos); };
-    step('.hero-eyebrow', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
-    step('.hero-line-inner', { y: '0%', opacity: 1, duration: 1.1, stagger: 0.14, ease: 'expo.out' }, heroTL.getChildren().length ? '-=0.4' : 0.2);
-    step('.hero-sub', { opacity: 1, y: 0, duration: 0.9 }, '-=0.7');
-    step('.hero-ctas', { opacity: 1, y: 0, duration: 0.8 }, '-=0.6');
+    // The hero entrance (headline lines, sub-heading, buttons) is a CSS animation in styles.css, so it does not
+    // wait for this script. Those elements are skipped below.
 
     if (window.ScrollTrigger) {
       gsap.utils.toArray('[data-reveal]').forEach((el) => {
