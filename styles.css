@@ -229,6 +229,16 @@ a, button { -webkit-tap-highlight-color: transparent; }
   will-change: transform, opacity;
 }
 .k2n-js .no-anim [data-reveal] { opacity: 1; transform: none; }
+/* The hero entrance runs from CSS, so it starts at first paint instead of when every script has loaded.
+   Timings are the ones the script timeline used: lines at 0.2s and 0.34s, sub-heading at 0.74s, buttons at 1.04s. */
+@keyframes k2n-hero-line { from { transform: translate3d(0, 110%, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes k2n-hero-fade { from { transform: translate3d(0, 24px, 0); opacity: 0; } to { transform: none; opacity: 1; } }
+.k2n-js .hero-line-inner { animation: k2n-hero-line 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
+.k2n-js .hero-line + .hero-line .hero-line-inner { animation-delay: 0.34s; }
+.k2n-js .hero-eyebrow[data-reveal] { animation: k2n-hero-fade 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) 0.2s both; }
+.k2n-js .hero-sub[data-reveal] { animation: k2n-hero-fade 0.9s cubic-bezier(0.215, 0.61, 0.355, 1) 0.74s both; }
+.k2n-js .hero-ctas[data-reveal] { animation: k2n-hero-fade 0.8s cubic-bezier(0.215, 0.61, 0.355, 1) 1.04s both; }
+.k2n-js .no-anim .hero-line-inner, .k2n-js .no-anim .hero-eyebrow, .k2n-js .no-anim .hero-sub, .k2n-js .no-anim .hero-ctas { animation: none; }
 
 /* =====================  Brand mark  ===================== */
 
@@ -3140,6 +3150,7 @@ html[data-theme="light"] .mobile-sublink:focus-visible {
   }
   .k2n-js [data-reveal] { opacity: 1; transform: none; }
   .k2n-js .hero-line-inner { opacity: 1; transform: none; }
+  .k2n-js .hero-line-inner, .k2n-js .hero-eyebrow, .k2n-js .hero-sub, .k2n-js .hero-ctas { animation: none !important; }
   .hero-video { display: none !important; }
   .scroll-cue { animation: none; }
   .mlo-avatar::before { animation: none; }
