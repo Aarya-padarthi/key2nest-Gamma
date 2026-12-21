@@ -103,6 +103,14 @@
       color: var(--gold-text);
       text-transform: uppercase;
     }
+    #license-az .corporate-address { grid-column: 1 / -1; }
+    #license-az .az-branch {
+      border-left: 3px solid var(--brass-500);
+      padding: .75rem 1rem;
+      background: color-mix(in srgb, var(--brass-500) 9%, transparent);
+      break-inside: avoid;
+    }
+    #license-az .az-branch p + h3 { margin-top: .75rem; }
     .licenses .record p { margin: 0; font-size: 1.04rem; }
     .licenses .record a { color: inherit; text-decoration: underline; text-decoration-color: var(--brass-500); text-underline-offset: .21em; }
     .licenses .record a:hover { color: var(--gold-text); }
@@ -220,11 +228,16 @@
                   <h3>State license number</h3>
                   <p class="license-number">BK-2018389</p>
                 </div>
-                <div>
+                <div class="corporate-address">
                   <h3>Corporate address</h3>
                   <p>2120 Prairie Dr, #903, Prosper, TX 75078</p>
-                  <p class="branch-address"><strong>Arizona branch address</strong><br />21610 W Hillcrest Blvd, Buckeye, AZ 85396</p>
                 </div>
+                <section class="az-branch" aria-label="Arizona branch">
+                  <h3>Mortgage Banker Branch License</h3>
+                  <p><strong>BK-BR-2018390</strong></p>
+                  <h3>Arizona branch address</h3>
+                  <p>21610 W Hillcrest Blvd, Buckeye, AZ 85396</p>
+                </section>
               </div>
               <div>
                 <h3>Regulator</h3>

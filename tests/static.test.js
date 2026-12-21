@@ -299,10 +299,14 @@ test('state disclosures match the licensed footprint and corporate address', () 
     assert.ok(record.includes('<p>Key2Nest Home Loans LLC</p>'));
     assert.ok(record.includes('<b>' + NAMES[code] + '</b>'));
     assert.ok(record.includes('2120 Prairie Dr, #903, Prosper, TX 75078'));
-    assert.doesNotMatch(record, /tel:|Fax|Branch address|Company NMLS/);
-    assert.equal((record.match(/<h3>/g) || []).length, 4);
+    assert.doesNotMatch(record, /tel:|Fax|Company NMLS/);
+    if (code === 'AZ') {
+      assert.match(record, /Mortgage Banker Branch License[\s\S]*BK-BR-2018390[\s\S]*Arizona branch address[\s\S]*21610 W Hillcrest Blvd, Buckeye, AZ 85396/);
+    } else {
+      assert.doesNotMatch(record, /branch address|BK-BR-2018390|21610 W Hillcrest/i);
+    }
+    assert.equal((record.match(/<h3>/g) || []).length, code === 'AZ' ? 6 : 4);
   }
-  assert.doesNotMatch(page, /BK-BR-2018390/);
 });
 
 test('business entity: hours and map link in structured data match the visible contact section', () => {
