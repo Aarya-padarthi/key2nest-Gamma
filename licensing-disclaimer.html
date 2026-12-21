@@ -13,7 +13,7 @@
   </script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#0B1A2E" />
-  <meta name="description" content="Key2Nest Home Loans Licensing Disclaimer — State license numbers and regulators for all 16 states. NMLS #2819804." />
+  <meta name="description" content="Key2Nest Home Loans Licensing Disclaimer — State license numbers and regulators for all 17 states. NMLS #2819804." />
   <meta name="robots" content="index, follow" />
   <title>Licensing Disclaimer — Key2Nest</title>
   <link rel="icon" type="image/png" href="assets/logo.png" />
@@ -21,7 +21,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.key2nesthomeloans.com/licensing-disclaimer" />
   <meta property="og:title" content="Licensing Disclaimer — Key2Nest Home Loans" />
-  <meta property="og:description" content="Key2Nest Home Loans Licensing Disclaimer — State license numbers and regulators for all 16 states. NMLS #2819804." />
+  <meta property="og:description" content="Key2Nest Home Loans Licensing Disclaimer — State license numbers and regulators for all 17 states. NMLS #2819804." />
   <meta property="og:image" content="https://www.key2nesthomeloans.com/assets/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -81,30 +81,18 @@
       background: rgba(var(--brass-rgb),.04);
     }
     #lookup input::placeholder { color: var(--text-muted); }
-    .licenses details { border-top: 1px solid var(--hairline-soft); break-inside: avoid; }
-    .licenses summary {
+    .licenses article { border-top: 1px solid var(--hairline-soft); break-inside: avoid; }
+    .licenses h2 {
       display: flex;
       align-items: center;
       gap: 1rem;
-      cursor: pointer;
-      list-style: none;
+      margin: 0;
       padding: 1.1rem .25rem;
       line-height: 1.25;
     }
-    .licenses summary::-webkit-details-marker { display: none; }
-    .licenses summary::after {
-      content: '';
-      width: .62rem;
-      height: .62rem;
-      border: solid var(--gold-text);
-      border-width: 0 1.5px 1.5px 0;
-      transform: rotate(45deg);
-      margin: 0 .5rem .28rem auto;
-    }
-    .licenses [open] summary::after { transform: rotate(225deg); margin-block: .28rem 0; }
-    .licenses summary span { flex: 0 0 1.6rem; font-size: .85rem; font-weight: 600; letter-spacing: .08em; color: var(--gold-text); }
-    .licenses summary b { font: 500 1.5rem/1.25 "Source Serif 4", serif; }
-    .licenses summary:hover b { color: var(--gold-text); }
+    .licenses h2 span { flex: 0 0 1.6rem; font-size: .85rem; font-weight: 600; letter-spacing: .08em; color: var(--gold-text); }
+    .licenses h2 b { font: 500 1.5rem/1.25 "Source Serif 4", serif; }
+
     .licenses :focus-visible { outline: 2px solid var(--gold-text); outline-offset: 3px; }
     .record, .company-fields { display: grid; gap: 1.1rem; align-items: start; }
     .record { padding: .35rem .25rem 1.6rem; line-height: 1.48; overflow-wrap: anywhere; }
@@ -131,7 +119,7 @@
     @page { margin: 14mm; }
     @media print {
       :root, body, .site-footer { background: white !important; color: #10233a !important; }
-      .legal-nav, .legal-back, .licenses #lookup, .licenses summary::after,
+      .legal-nav, .legal-back, .licenses #lookup,
       .site-footer::before, body::before, iframe, netlify-toolbar { display: none !important; }
       .legal-main.max-w-site { padding: 0; margin: 0; }
       .legal-main *, .site-footer * { color: #10233a !important; outline: none !important; }
@@ -146,11 +134,11 @@
       .legal-h1 { font-size: 24pt; margin: 0 0 6pt; }
       .legal-updated, .legal-content > p { font-size: 10pt; margin: 0; }
       .licenses { margin: 8pt 0 0; }
-      .licenses details { display: block !important; border-color: #d6c5a0; }
-      .licenses details::details-content { content-visibility: visible; }
-      .licenses summary { padding: 10pt 0 8pt; gap: 6pt; }
-      .licenses summary b { font-size: 15pt; }
-      .licenses summary span, .licenses .record h3 { color: #805619 !important; font-size: 8.5pt; }
+      .licenses article { display: block !important; border-color: #d6c5a0; }
+
+      .licenses h2 { padding: 10pt 0 8pt; gap: 6pt; }
+      .licenses h2 b { font-size: 15pt; }
+      .licenses h2 span, .licenses .record h3 { color: #805619 !important; font-size: 8.5pt; }
       .licenses .record h3 { margin-bottom: 2pt; }
       .licenses .record p { font-size: 10.5pt; line-height: 1.28; }
       .record, .company-fields { gap: 7pt 10pt; }
@@ -187,7 +175,7 @@
     <div class="mx-auto max-w-site px-5 md:px-8 legal-main">
       <a href="/" class="legal-back">← Back to Key2Nest</a>
       <h1 class="legal-h1 font-display">Licensing Disclaimer</h1>
-      <p class="legal-updated">Last updated: December 15, 2026</p>
+      <p class="legal-updated">Last updated: December 21, 2026</p>
 
       <div class="legal-content">
         <p>View the full company record on <a href="https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2819804">NMLS Consumer Access</a>.</p>
@@ -195,10 +183,10 @@
           <div id="lookup" hidden>
             <label for="state-search">Find a state</label>
             <input type="search" id="state-search" placeholder="State name or abbreviation" autocomplete="off" />
-            <output for="state-search" aria-live="polite">16 states</output>
+            <output for="state-search" aria-live="polite">17 states</output>
           </div>
-          <details id="license-al" data-state="AL">
-            <summary><span>AL</span><b>Alabama</b></summary>
+          <article id="license-al" data-state="AL">
+            <h2><span>AL</span><b>Alabama</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -219,9 +207,9 @@
                 <p><a href="https://banking.alabama.gov/bol/">Alabama State Banking Department · Bureau of Loans</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-az" data-state="AZ">
-            <summary><span>AZ</span><b>Arizona</b></summary>
+          </article>
+          <article id="license-az" data-state="AZ">
+            <h2><span>AZ</span><b>Arizona</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -242,9 +230,9 @@
                 <p><a href="https://difi.az.gov/licensing/mortgage-lending">Arizona Department of Insurance and Financial Institutions</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-ar" data-state="AR">
-            <summary><span>AR</span><b>Arkansas</b></summary>
+          </article>
+          <article id="license-ar" data-state="AR">
+            <h2><span>AR</span><b>Arkansas</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -265,9 +253,9 @@
                 <p><a href="https://securities.arkansas.gov/loans/nmls/">Arkansas Securities Department</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-ca" data-state="CA">
-            <summary><span>CA</span><b>California</b></summary>
+          </article>
+          <article id="license-ca" data-state="CA">
+            <h2><span>CA</span><b>California</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -288,9 +276,9 @@
                 <p><a href="https://dfpi.ca.gov/">California Department of Financial Protection and Innovation</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-co" data-state="CO">
-            <summary><span>CO</span><b>Colorado</b></summary>
+          </article>
+          <article id="license-co" data-state="CO">
+            <h2><span>CO</span><b>Colorado</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -311,9 +299,9 @@
                 <p><a href="https://dre.colorado.gov/">Colorado Division of Real Estate</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-ct" data-state="CT">
-            <summary><span>CT</span><b>Connecticut</b></summary>
+          </article>
+          <article id="license-ct" data-state="CT">
+            <h2><span>CT</span><b>Connecticut</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -334,9 +322,9 @@
                 <p><a href="https://portal.ct.gov/DOB/About-DOB/Index-Pages/Contact-the-Department-of-Banking">Connecticut Department of Banking</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-fl" data-state="FL">
-            <summary><span>FL</span><b>Florida</b></summary>
+          </article>
+          <article id="license-fl" data-state="FL">
+            <h2><span>FL</span><b>Florida</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -357,9 +345,9 @@
                 <p><a href="https://flofr.gov/contactus">Florida Office of Financial Regulation</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-ga" data-state="GA">
-            <summary><span>GA</span><b>Georgia</b></summary>
+          </article>
+          <article id="license-ga" data-state="GA">
+            <h2><span>GA</span><b>Georgia</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -380,9 +368,9 @@
                 <p><a href="https://dbf.georgia.gov/contact-us">Georgia Department of Banking and Finance</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-il" data-state="IL">
-            <summary><span>IL</span><b>Illinois</b></summary>
+          </article>
+          <article id="license-il" data-state="IL">
+            <h2><span>IL</span><b>Illinois</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -403,9 +391,9 @@
                 <p><a href="https://idfpr.illinois.gov/contact/idfprcontact.html">Illinois Department of Financial and Professional Regulation</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-in" data-state="IN">
-            <summary><span>IN</span><b>Indiana</b></summary>
+          </article>
+          <article id="license-in" data-state="IN">
+            <h2><span>IN</span><b>Indiana</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -426,9 +414,9 @@
                 <p><a href="https://securities.sos.in.gov/loan-brokers/">Indiana Secretary of State · Securities Division</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-ks" data-state="KS">
-            <summary><span>KS</span><b>Kansas</b></summary>
+          </article>
+          <article id="license-ks" data-state="KS">
+            <h2><span>KS</span><b>Kansas</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -449,9 +437,9 @@
                 <p><a href="https://www.osbckansas.gov/consumer-mortgage-lending/applications-forms/">Kansas Office of the State Bank Commissioner</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-nj" data-state="NJ">
-            <summary><span>NJ</span><b>New Jersey</b></summary>
+          </article>
+          <article id="license-nj" data-state="NJ">
+            <h2><span>NJ</span><b>New Jersey</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -472,9 +460,9 @@
                 <p><a href="https://www.nj.gov/dobi/liclenders.htm">New Jersey Department of Banking and Insurance</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-ok" data-state="OK">
-            <summary><span>OK</span><b>Oklahoma</b></summary>
+          </article>
+          <article id="license-ok" data-state="OK">
+            <h2><span>OK</span><b>Oklahoma</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -495,9 +483,32 @@
                 <p><a href="https://oklahoma.gov/okdocc/about.html">Oklahoma Department of Consumer Credit</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-sc" data-state="SC">
-            <summary><span>SC</span><b>South Carolina</b></summary>
+          </article>
+          <article id="license-pa" data-state="PA">
+            <h2><span>PA</span><b>Pennsylvania</b></h2>
+            <div class="record">
+              <div class="company-fields">
+                <div>
+                  <h3>Company name</h3>
+                  <p>Key2Nest Home Loans LLC</p>
+                </div>
+                <div>
+                  <h3>Mortgage Lender License</h3>
+                  <p class="license-number">124402</p>
+                </div>
+                <div>
+                  <h3>Corporate address</h3>
+                  <p>2120 Prairie Dr, #903, Prosper, TX 75078</p>
+                </div>
+              </div>
+              <div>
+                <h3>Regulator</h3>
+                <p><a href="https://www.pa.gov/agencies/dobs/non-bank-licensees">Pennsylvania Department of Banking and Securities</a></p>
+              </div>
+            </div>
+          </article>
+          <article id="license-sc" data-state="SC">
+            <h2><span>SC</span><b>South Carolina</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -518,9 +529,9 @@
                 <p><a href="https://consumer.sc.gov/contact-us">South Carolina Department of Consumer Affairs</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-tn" data-state="TN">
-            <summary><span>TN</span><b>Tennessee</b></summary>
+          </article>
+          <article id="license-tn" data-state="TN">
+            <h2><span>TN</span><b>Tennessee</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -541,9 +552,9 @@
                 <p><a href="https://www.tn.gov/tdfi/contact-us.html">Tennessee Department of Financial Institutions</a></p>
               </div>
             </div>
-          </details>
-          <details id="license-tx" data-state="TX">
-            <summary><span>TX</span><b>Texas</b></summary>
+          </article>
+          <article id="license-tx" data-state="TX">
+            <h2><span>TX</span><b>Texas</b></h2>
             <div class="record">
               <div class="company-fields">
                 <div>
@@ -564,25 +575,13 @@
                 <p><a href="https://www.sml.texas.gov/about/contact/">Texas Department of Savings and Mortgage Lending</a></p>
               </div>
             </div>
-          </details>
+          </article>
         </div>
         <script>
           (() => {
             const lookup = document.getElementById('lookup');
             const input = lookup.querySelector('input');
-            const rows = [...document.querySelectorAll('.licenses details')];
-            // Print the complete directory, then restore the user's filter and selections.
-            let saved;
-            window.addEventListener('beforeprint', () => {
-              if (saved) return;
-              saved = rows.map(row => [row.hidden, row.open]);
-              rows.forEach(row => { row.hidden = false; row.open = true; });
-            });
-            window.addEventListener('afterprint', () => {
-              if (!saved) return;
-              rows.forEach((row, i) => { [row.hidden, row.open] = saved[i]; });
-              saved = null;
-            });
+            const rows = [...document.querySelectorAll('.licenses article')];
             lookup.hidden = false;
             input.addEventListener('input', () => {
               const query = input.value.trim().toLowerCase();
@@ -609,7 +608,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
         </a></li>
       </ul>
-      <p class="footer-copy" style="margin:0;text-align:center;color:var(--text-muted)">© 2026 Key2Nest Home Loans LLC. All rights reserved. Licensed in States <span data-k2n-states="abbr">AL, AR, AZ, CA, CO, CT, FL, GA, IL, IN, KS, NJ, OK, SC, TN and TX</span>. NMLS #2819804. Equal Housing Lender.</p>
+      <p class="footer-copy" style="margin:0;text-align:center;color:var(--text-muted)">© 2026 Key2Nest Home Loans LLC. All rights reserved. Licensed in States <span data-k2n-states="abbr">AL, AR, AZ, CA, CO, CT, FL, GA, IL, IN, KS, NJ, OK, PA, SC, TN and TX</span>. NMLS #2819804. Equal Housing Lender.</p>
     </div>
   </footer>
 
@@ -630,7 +629,7 @@
       });
     })();
   </script>
-  <script src="licensed-states.js?v=rev76" defer></script>
+  <script src="licensed-states.js?v=rev80" defer></script>
   <script src="/track.js?v=rev78" defer></script>
 </body>
 </html>
