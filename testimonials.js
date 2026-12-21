@@ -11,9 +11,8 @@
    2. The built-in TESTIMONIALS list. Used as-is while REVIEWS_FEED_URL is
       empty, and as the fallback if the feed cannot be reached.
 
-   The homepage shows hand-picked cards (static HTML in index.html); only
-   its rating and count update from the feed. Names are shown exactly as
-   they appear on Google.
+   When connected, both pages feature the newest written review. The
+   homepage shows up to three more and /reviews shows the entire list.
    ========================================================================= */
 
 (function () {
@@ -27,11 +26,12 @@
   // present, takes precedence, so the feed can be switched on per page.
   const REVIEWS_FEED_URL = ((document.querySelector('meta[name="k2n-reviews-feed"]') || {}).content || '').trim() || '';
   const FEED_TIMEOUT_MS = 8000;
-  const FEED_CACHE_KEY = 'k2n-reviews-feed-v1';
+  const FEED_CACHE_KEY = 'k2n-reviews-v2:' + REVIEWS_FEED_URL;
   const FEED_CACHE_MINUTES = 30;
 
   const TESTIMONIALS = [
     {
+      stars: 5,
       id: 'manju-h',
       excerpt: "The entire team was professional, knowledgeable, and highly responsive throughout the process. They explained every step clearly and made sure I was comfortable with the decisions being made.",
       name: 'Manju H',
@@ -42,6 +42,7 @@
       response: "Thank you, Manju, for your kind words! We're so glad our team's guidance and clear communication helped you feel comfortable with each decision. We appreciate you trusting Key2Nest Home Loans and taking the time to share your experience. It was a pleasure working with you, and we're always here whenever you need us!",
     },
     {
+      stars: 5,
       id: 'naveen',
       excerpt: "Working with Vivek made our entire mortgage experience smooth, seamless, and stress-free.",
       name: 'Naveen',
@@ -52,6 +53,7 @@
       response: "Thank you so much, Naveen, for your thoughtful review and for trusting me and Key2Nest Home Loans with your mortgage journey. I'm glad I could answer your questions and help you feel comfortable and confident throughout the process. It was a pleasure working with you.",
     },
     {
+      stars: 5,
       id: 'shravan',
       excerpt: "The process was smooth, quick, and hassle-free from start to finish. They kept me informed every step of the way and made sure everything went smoothly through closing.",
       name: 'shravan kumar Amjala',
@@ -62,6 +64,7 @@
       response: "Thank you, Shravan, for your thoughtful review and for trusting Key2Nest Home Loans with your refinance! We're happy to hear that you felt informed and supported throughout the process. Your recognition of our team's transparency and dedication means a lot to us.",
     },
     {
+      stars: 5,
       id: 'anik-das',
       excerpt: "The team was very responsive, professional, and easy to work with throughout the entire loan process. The loan process was quick and smooth, which made the whole experience much less stressful.",
       name: 'Anik Das',
@@ -72,6 +75,7 @@
       response: "Thank you, Anik, for your kind words and recommendation! We're glad our team could make the home loan process clear and smooth. We appreciate you choosing Key2Nest Home Loans and wish you all the best in your new home!",
     },
     {
+      stars: 5,
       id: 'amrth-ganapathy',
       excerpt: "Worked with RJ twice and both has been exceptional experience. Quick connect with reasonable solutions.",
       name: 'Amrth Ganapathy',
@@ -82,6 +86,7 @@
       response: "Thank you, Amrth, for recommending Key2Nest Home Loans and for sharing your experience working with RJ. We're glad both of your experiences were exceptional and that our team could provide helpful, prompt service. We truly appreciate your trust and support!",
     },
     {
+      stars: 5,
       id: 'amruth-reddy',
       excerpt: "They help you to understand every line item and walk you through all possible options. Love to recommend their services for anyone interested.",
       name: 'Amruth Reddy',
@@ -92,6 +97,7 @@
       response: null, // this review has no owner reply on Google — drawer skips the block
     },
     {
+      stars: 5,
       id: 'hemanth-mk',
       excerpt: "We were able to close on time without any issues. The team was extremely helpful, responsive, and supportive throughout the entire mortgage process.",
       name: 'Hemanth mk',
@@ -102,6 +108,7 @@
       response: "Thank you for your valuable feedback! Happy to help.",
     },
     {
+      stars: 5,
       id: 'karthik-urubman',
       excerpt: "They took the time to answer all my questions, explain the options clearly, and worked hard to secure the best deal available for me at the time.",
       name: 'Karthik urubman',
@@ -112,6 +119,7 @@
       response: "Thank you, Karthik, for choosing Key2Nest Home Loans and sharing your experience. We're glad our team could walk you through your options, answer your questions, and help make your refinance smooth and stress-free. We truly appreciate your trust and recommendation!",
     },
     {
+      stars: 5,
       id: 'anit-kumar-nayak',
       excerpt: "The entire mortgage process was smooth, transparent, and stress-free. Their responsiveness, dedication, and customer service truly stood out.",
       name: 'Anit Kumar Nayak',
@@ -122,6 +130,7 @@
       response: "Thank you, Anit, for your thoughtful review and recommendation. We're delighted to hear that your mortgage experience felt smooth, transparent, and stress-free. Your kind words about our team mean a lot, and we truly appreciate you choosing Key2Nest Home Loans. Wishing you all the best!",
     },
     {
+      stars: 5,
       id: 'srinivas-reddy',
       excerpt: "They explained every step clearly, promptly addressed all my questions, and made the loan process smooth and stress-free.",
       name: 'srinivas reddy',
@@ -145,6 +154,7 @@
     const flat = String(text).replace(/\s+/g, ' ').trim();
     if (flat.length <= 230) return flat;
     const cut = flat.slice(0, 220);
+    if (!cut.includes(' ')) return cut + '…';
     return cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.\s]+$/, '') + '…';
   };
   const starString = (n) => {
@@ -152,13 +162,14 @@
     return '★★★★★'.slice(0, v) + '☆☆☆☆☆'.slice(0, 5 - v);
   };
   const wall = document.querySelector('[data-reviews-wall]');
-  const renderWall = () => {
+  const renderWall = (wall) => {
     if (!wall) return;
     const skip = wall.getAttribute('data-reviews-skip');
     const invite = wall.querySelector('.reviews-invite');
     wall.querySelectorAll('.testimonial-card').forEach((c) => c.remove());
-    TESTIMONIALS.filter((t) => t.id !== skip).forEach((t) => {
-      const stars = t.stars || 5;
+    const entries = TESTIMONIALS.filter((t) => t.id !== skip);
+    (wall.hasAttribute("data-reviews-wall") ? entries : entries.slice(0,3)).forEach((t) => {
+      const stars = t.stars;
       const card = document.createElement('div');
       card.className = 'testimonial-card';
       card.setAttribute('data-testimonial-id', t.id);
@@ -173,7 +184,7 @@
           '<div class="testimonial-identity">' +
             '<p class="testimonial-name">' + esc(t.name) +
               (t.badge ? ' <span class="google-local-guide">· ' + esc(t.badge) + '</span>' : '') + '</p>' +
-            '<p class="testimonial-meta"><span class="testimonial-stars" aria-label="' + stars + ' out of 5 stars">' + starString(stars) + '</span> ' +
+            '<p class="testimonial-meta">' + (stars ? '<span class="testimonial-stars" aria-label="' + stars + ' out of 5 stars">' + starString(stars) + '</span> ' : '') +
             '<span class="google-badge">via Google</span></p>' +
           '</div>' +
         '</div>' +
@@ -183,7 +194,7 @@
       wall.insertBefore(card, invite);
     });
   };
-  renderWall();
+  renderWall(wall);
 
   /* -------------------- Live Google feed --------------------
      Expected JSON (see reviews-apps-script.gs):
@@ -195,7 +206,6 @@
     const d = new Date(iso);
     return isNaN(d) ? '' : MONTHS[d.getMonth()] + ' ' + d.getFullYear();
   };
-  const sameName = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
 
   /* Validate the feed before anything on the page changes. Never invent a
      number: the count/rating shown in the HTML are only replaced by values
@@ -222,50 +232,50 @@
     };
   };
 
+  function setStars(node, stars) {
+    node.hidden = !stars;
+    node.textContent = stars ? starString(stars) : '';
+    if (stars) node.setAttribute('aria-label', stars + ' out of 5 stars');
+    else node.removeAttribute('aria-label');
+  }
+
+  let pendingFeed;
   const applyFeed = (raw) => {
     const feed = normalizeFeed(raw);
-    if (!feed) return false;
+    if (!feed || (!feed.reviews.length && !(feed.averageRating && feed.totalReviewCount))) return false;
+    if (document.querySelector('.testimonial-drawer[aria-hidden="false"]')) {
+      pendingFeed = raw;
+      return true;
+    }
 
     // Rating + count, on every page that shows them — only values the feed states.
     const total = feed.totalReviewCount;
     const avg = feed.averageRating;
-    if (total) document.querySelectorAll('[data-reviews-count]').forEach((el) => { el.textContent = String(total); });
-    if (avg) {
+    if (total && avg) document.querySelectorAll('[data-reviews-count]').forEach((el) => { el.textContent = String(total); });
+    if (avg && total) {
       document.querySelectorAll('[data-reviews-score]').forEach((el) => { el.textContent = avg.toFixed(1); });
       document.querySelectorAll('[data-reviews-stars]').forEach((el) => { el.textContent = starString(avg); });
       document.querySelectorAll('[data-reviews-stars-label]').forEach((el) => { el.textContent = 'Rated ' + avg.toFixed(1) + ' out of 5 stars'; });
     }
 
-    // The full list replaces the built-in one only on the Reviews page. The
-    // homepage cards are hand-picked and keep opening the built-in entries.
-    if (!wall) return;
-    const builtIn = TESTIMONIALS.slice();
-    const used = {};
-    const live = feed.reviews
-      .filter((r) => r && r.name && r.text && String(r.text).trim())
-      .map((r, i) => {
-        const match = builtIn.find((t) => !used[t.id] && sameName(t.name, r.name));
-        if (match) used[match.id] = true;
-        return {
-          id: match ? match.id : 'g-' + (r.id || i),
-          excerpt: match ? match.excerpt : null,
-          name: r.name,                                   // exactly as on Google
-          badge: match ? match.badge : null,
-          initial: String(r.name).trim().charAt(0).toUpperCase(),
-          stars: r.stars || (match && match.stars) || 5,
-          date: niceDate(r.date),
-          full: String(r.text).trim(),
-          response: r.reply ? String(r.reply).trim() : null,
-        };
-      });
-    if (!live.length) return true;
-    // Keep the featured review's entry even if the feed no longer has it, so
-    // its card still opens.
-    const skip = wall.getAttribute('data-reviews-skip');
-    const featured = builtIn.find((t) => t.id === skip);
-    if (featured && !live.some((t) => t.id === skip)) live.push(featured);
+    const grid = wall || document.querySelector('#testimonials .testimonials-grid');
+    const feature = document.querySelector('.testimonial-featured');
+    if (!grid || !feature || !feed.reviews.length) return !!(avg && total);
+    // Names aren't unique. Rebuild from this snapshot only, including edits and deletions.
+    const live = feed.reviews.map((r, i) => ({
+      id: 'google-' + i, name: r.name, initial: r.name.charAt(0).toUpperCase(),
+      stars: r.stars, date: niceDate(r.date), full: r.text.trim(), response: r.reply
+    }));
+    const first = live[0];
+    feature.dataset.testimonialId = first.id;
+    feature.querySelector('.testimonial-featured-name').textContent = first.name;
+    feature.querySelector('.testimonial-initial').textContent = first.initial;
+    feature.querySelector('blockquote').textContent = shorten(first.full);
+    feature.querySelector('.testimonial-featured-sub')?.remove();
+    setStars(feature.querySelector('.testimonial-stars'), first.stars);
+    grid.dataset.reviewsSkip = first.id;
     TESTIMONIALS.splice(0, TESTIMONIALS.length, ...live);
-    renderWall();
+    renderWall(grid);
     return true;
   };
   window.K2NReviewsFeed = { normalize: normalizeFeed, url: REVIEWS_FEED_URL };
@@ -341,10 +351,7 @@
     // date only when it is an absolute one (the live feed supplies month + year).
     dateEl.textContent = t.date && !/\bago\s*$/i.test(t.date) ? t.date : '';
     const starsEl = drawer.querySelector('.testimonial-drawer-meta .testimonial-stars');
-    if (starsEl) {
-      starsEl.textContent = starString(t.stars || 5);
-      starsEl.setAttribute('aria-label', (t.stars || 5) + ' out of 5 stars');
-    }
+    if (starsEl) setStars(starsEl, t.stars);
     quoteEl.innerHTML = renderParagraphs(t.full);
 
     if (t.badge) {
@@ -382,6 +389,11 @@
   function close() {
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
+    if (pendingFeed) {
+      applyFeed(pendingFeed);
+      pendingFeed = null;
+      if (!lastFocused?.isConnected) lastFocused = document.querySelector('.testimonial-featured');
+    }
     document.body.style.overflow = '';
     setTimeout(() => {
       drawer.hidden = true;

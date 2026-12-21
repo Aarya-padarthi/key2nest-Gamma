@@ -45,9 +45,9 @@
  * account; the account and location ids are kept in Script Properties.
  */
 
-var CACHE_KEY = 'k2n_reviews_v1';
+var CACHE_KEY = 'k2n_reviews_v2';
 var CACHE_SECONDS = 6 * 60 * 60;       // CacheService maximum
-var CHUNK = 90000;                     // CacheService holds 100 KB per key
+var CHUNK = 22000;                     // CacheService holds 100 KB per key
 var STARS = { ONE: 1, TWO: 2, THREE: 3, FOUR: 4, FIVE: 5 };
 
 /* -------------------- Web app -------------------- */
@@ -58,7 +58,7 @@ function doGet() {
     try {
       json = JSON.stringify(refreshReviews());
     } catch (err) {
-      json = JSON.stringify({ error: String(err && err.message || err) });
+      json = JSON.stringify({ error: 'Reviews temporarily unavailable' });
     }
   }
   return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);
@@ -116,7 +116,7 @@ function refreshReviews() {
       reviews.push({
         id: r.reviewId,
         name: (r.reviewer && r.reviewer.displayName) || 'Google user',   // exactly as on Google
-        stars: STARS[r.starRating] || 0,
+        stars: STARS[r.starRating] || null,
         date: r.createTime,
         text: original_(r.comment),
         reply: r.reviewReply ? original_(r.reviewReply.comment) : null
@@ -127,7 +127,7 @@ function refreshReviews() {
     token = page.nextPageToken || '';
   } while (token);
 
-  reviews.sort(function (a, b) { return a.date < b.date ? 1 : -1; });   // newest first
+  reviews.sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });   // newest first
 
   var feed = {
     updated: new Date().toISOString(),
@@ -164,19 +164,22 @@ function api_(url) {
 
 function writeCache_(json) {
   var cache = CacheService.getScriptCache();
+  var version = Utilities.getUuid();
   var parts = Math.ceil(json.length / CHUNK);
   var entries = {};
-  entries[CACHE_KEY] = String(parts);
-  for (var i = 0; i < parts; i++) entries[CACHE_KEY + '_' + i] = json.substr(i * CHUNK, CHUNK);
+
+  for (var i = 0; i < parts; i++) entries[version + '_' + i] = json.substr(i * CHUNK, CHUNK);
   cache.putAll(entries, CACHE_SECONDS);
+  cache.put(CACHE_KEY, JSON.stringify({ version: version, parts: parts }), CACHE_SECONDS);
 }
 
 function readCache_() {
   var cache = CacheService.getScriptCache();
-  var parts = Number(cache.get(CACHE_KEY));
+  var meta = JSON.parse(cache.get(CACHE_KEY) || 'null');
+  var parts = meta && meta.parts;
   if (!parts) return null;
   var keys = [];
-  for (var i = 0; i < parts; i++) keys.push(CACHE_KEY + '_' + i);
+  for (var i = 0; i < parts; i++) keys.push(meta.version + '_' + i);
   var got = cache.getAll(keys);
   var out = '';
   for (var j = 0; j < parts; j++) {
