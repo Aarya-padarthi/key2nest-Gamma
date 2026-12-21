@@ -269,7 +269,7 @@ test('team roster, structured data, cards, vCards and short links agree for all 
 
 test('state disclosures match the licensed footprint and corporate address', () => {
   const page = read('licensing-disclaimer.html');
-  const records = [...page.matchAll(/<details [^>]*data-state="([A-Z]{2})">([\s\S]*?)<\/details>/g)];
+  const records = [...page.matchAll(/<article [^>]*data-state="([A-Z]{2})">([\s\S]*?)<\/article>/g)];
   assert.deepEqual(records.map(m => m[1]).sort(), [...LICENSED].sort());
   // Company records from the December 14, 2026 NMLS Consumer Access report.
   const expected = {
@@ -286,6 +286,7 @@ test('state disclosures match the licensed footprint and corporate address', () 
     KS: "MC.0027797",
     NJ: null,
     OK: "MB018486",
+    PA: "124402",
     SC: null,
     TN: "2819804",
     TX: null,
