@@ -682,14 +682,24 @@ test('digital business cards: every officer — contacts, vCard download, QR cod
   await s.ctx.close();
 });
 
-test('licensing directory: 16 states, search by name or code, expand by keyboard', async () => {
+test('licensing disclosures fit mobile and work without JavaScript', async () => {
+  const s = await open(browser, {js:false,viewport:{width:360,height:740}});
+  const p = s.page;
+  await p.goto(BASE + '/licensing-disclaimer');
+  assert.equal(await p.locator('.licenses .record:visible').count(),17);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.equal(await text(p,'#license-pa .license-number'),'124402');
+  await s.ctx.close();
+});
+
+test('licensing directory: 17 states, search by name or code, permanently visible disclosures', async () => {
   const s = await open(browser);
   const p = s.page;
   await p.goto(BASE + '/licensing-disclaimer', { waitUntil: 'load' });
-  const visible = () => p.$$eval('.licenses details', (ds) => ds.filter((d) => !d.hidden).map((d) => d.dataset.state));
+  const visible = () => p.$$eval('.licenses article', (ds) => ds.filter((d) => !d.hidden).map((d) => d.dataset.state));
   const status = () => text(p, '#lookup output');
   assert.ok(await p.locator('#lookup').isVisible(), 'search is offered when JavaScript runs');
-  assert.equal((await visible()).length, 16); assert.equal(await status(), '16 states');
+  assert.equal((await visible()).length, 17); assert.equal(await status(), '17 states');
   assert.ok((await visible()).includes('IL'), 'Illinois is listed');
   assert.equal(await p.locator('label[for="state-search"]').count(), 1, 'search field is labelled');
   await p.fill('#state-search', 'tx');
@@ -703,26 +713,26 @@ test('licensing directory: 16 states, search by name or code, expand by keyboard
   await p.fill('#state-search', 'zz');
   assert.deepEqual(await visible(), []); assert.match(await status(), /No match/);
   await p.fill('#state-search', '');
-  assert.equal((await visible()).length, 16, 'clearing the search restores every state');
-  // Expand and collapse with the keyboard.
+  assert.equal((await visible()).length, 17, 'clearing the search restores every state');
+  assert.equal(await p.locator('.licenses details, .licenses summary').count(), 0);
+  assert.equal(await p.locator('.licenses .record:visible').count(), 17);
+  await p.fill('#state-search','pa');
+  assert.deepEqual(await visible(), ['PA']);
+  assert.equal(await text(p,'#license-pa .license-number'),'124402');
+  await p.fill('#state-search','');
   const socials = p.locator('.footer-socials a');
   assert.equal(await socials.count(), 2);
   assert.ok(await socials.evaluateAll(links => links.every(link =>
     link.clientWidth >= 44 && link.clientHeight >= 44 && link.querySelector('svg').clientWidth >= 22)));
   const az = p.locator('#license-az');
-  await az.locator('summary').focus();
-  await p.keyboard.press('Enter');
-  assert.equal(await az.evaluate((d) => d.open), true, 'Enter expands');
   assert.ok(await az.locator('.record').isVisible());
   assert.match(await text(p, '#license-az .record'), /BK-2018389[\s\S]*2120 Prairie Dr, #903, Prosper, TX 75078/);
-  await p.keyboard.press('Enter');
-  assert.equal(await az.evaluate((d) => d.open), false, 'Enter collapses');
   const records = await p.$$eval('.licenses .record', rows => rows.map(row => ({
     address: row.querySelector('.company-fields > div:last-child p').textContent,
     regulator: row.lastElementChild.textContent.trim().replace(/\s+/g, ' '),
     name: row.lastElementChild.querySelector('a[href^="https://"]').textContent,
   })));
-  assert.equal(records.length, 16);
+  assert.equal(records.length, 17);
   for (const row of records) {
     assert.equal(row.address, '2120 Prairie Dr, #903, Prosper, TX 75078');
     assert.equal(row.regulator, 'Regulator ' + row.name);
@@ -738,10 +748,12 @@ test('homepage interactions: FAQ, testimonial drawer, founder profile, states ma
   const faqs = p.locator('#faq details.faq-item');
   assert.equal(await faqs.count(), 6);
   for (let i = 0; i < 6; i++) { await faqs.nth(i).locator('summary').click(); assert.ok(await faqs.nth(i).evaluate((d) => d.open)); }
-  assert.match(await faqs.first().textContent(), /sixteen states/);
-  assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '16');
+  assert.match(await faqs.first().textContent(), /seventeen states/);
+  assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '17');
   assert.deepEqual(await p.locator('.states-legend-item').allTextContents(), ['Licensed']);
   assert.equal(await p.locator('.states-legend-swatch.is-on').count(), 1);
+  assert.equal(await p.locator('#states .state-shape.is-licensed').count(),17);
+  assert.equal(await p.locator('.states-chip abbr[title="Pennsylvania"]').count(),1);
   assert.ok(await p.locator('#states svg path, #states svg g').count() > 20, 'state map drawn');
   await p.locator('.testimonial-card').first().click();
   await p.waitForSelector('.testimonial-drawer.is-open');
@@ -902,6 +914,30 @@ test('careers: endpoint health check shows a fallback notice only when the endpo
   }
 });
 
+test('live Google reviews update featured card, rating, text and drawer on both pages', async () => {
+  for (const path of ['/', '/reviews']) {
+    const s = await open(browser);
+    const p = s.page;
+    s.state.endpoint = {kind:'json',body:{averageRating:3.8,totalReviewCount:9,
+      reviews:Array.from({length:6},(_,i)=>({name:'Same Name',text:'Updated <b>review</b> '+i,stars:i===0?2:4,reply:'Reply '+i}))}};
+    await s.ctx.route(BASE + path, async r => {
+      const res = await r.fetch();
+      return r.fulfill({response:res,body:(await res.text()).replace('</head>',
+        '<meta name="k2n-reviews-feed" content="https://script.google.com/macros/s/TEST_FEED/exec"></head>')});
+    });
+    await p.goto(BASE+path);
+    await p.waitForSelector('html[data-reviews-source="feed"]');
+    assert.equal(await text(p,'[data-reviews-score]'),'3.8');
+    assert.equal(await text(p,'[data-reviews-count]'),'9');
+    assert.equal(await text(p,'.testimonial-featured blockquote'),'Updated <b>review</b> 0');
+    assert.equal(await text(p,'.testimonial-featured .testimonial-stars'),'★★☆☆☆');
+    assert.equal(await p.locator('.testimonial-card').count(),path==='/'?3:5);
+    await p.locator('.testimonial-card').first().click();
+    assert.equal(await text(p,'[data-td-response]'),'Reply 1');
+    await s.ctx.close();
+  }
+});
+
 test('reviews feed: success, failure, malformed and partial feeds never fabricate figures', async () => {
   const FEED = 'https://script.google.com/macros/s/TEST_FEED/exec';
   const cases = [
@@ -931,8 +967,8 @@ test('reviews feed: success, failure, malformed and partial feeds never fabricat
       count: document.querySelector('[data-reviews-count]').textContent.trim(),
       score: document.querySelector('[data-reviews-score]').textContent.trim(),
       source: document.documentElement.getAttribute('data-reviews-source'),
-      wall: document.querySelector('[data-reviews-wall]').textContent,
-      cards: document.querySelectorAll('[data-reviews-wall] .testimonial-card').length,
+      wall: document.querySelector('#reviews').textContent,
+      cards: document.querySelectorAll('#reviews [data-testimonial-id]').length,
     }));
     assert.equal(got.count, want.count, `${label}: count`);
     assert.equal(got.score, want.score, `${label}: score`);
