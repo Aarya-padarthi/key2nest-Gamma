@@ -6219,3 +6219,54 @@ html[data-theme="light"] .section-contact .contact-card-label { color: rgba(11, 
 .program-body p { margin: 18px 0 0; font-size: 17px; line-height: 1.7; color: var(--text-secondary); }
 .program-disclaimer { margin: 36px 0 0; max-width: 760px; font-size: 13px; line-height: 1.6; color: var(--text-muted); }
 .program-draft-banner { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9998; padding: 10px 16px; text-align: center; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; color: #0B1A2E; background: #F2C94C; }
+
+/* North Texas city guides — scoped to the home page. */
+.k2n-local-section {
+  background: linear-gradient(120deg, var(--tint-brass-soft), transparent 65%);
+  border-block: 1px solid var(--hairline);
+}
+.k2n-local-heading {
+  display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+  gap: clamp(1rem, 3vw, 3rem); align-items: end; margin-block-end: 1.75rem;
+}
+.k2n-local-heading .section-title { margin-bottom: 0; max-width: 22ch; }
+.k2n-local-heading .section-lede { margin: 0; max-width: 43ch; }
+.k2n-local-grid {
+  list-style: none; padding: 0; margin: 0; display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem;
+}
+.k2n-local-grid > li { min-width: 0; }
+.k2n-local-card {
+  min-height: 216px; height: 100%; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: clamp(1.1rem, 2vw, 1.65rem); text-decoration: none;
+  border: 1px solid var(--hairline); border-radius: 12px;
+  background: var(--elev-2); color: var(--text-primary);
+  transition: background .2s ease, border-color .2s ease, transform .2s ease;
+}
+.k2n-local-card:hover, .k2n-local-card:focus-visible {
+  background: var(--tint-brass); border-color: var(--gold-text-mid);
+}
+.k2n-local-card:hover { transform: translateY(-3px); }
+.k2n-local-kicker {
+  font-size: 13px; line-height: 1.4; color: var(--gold-text);
+  font-weight: 600; margin-bottom: 0.85rem;
+}
+.k2n-local-card h3 { font-size: clamp(1.55rem, 2vw, 2rem); line-height: 1.2; margin: 0 0 .65rem; }
+.k2n-local-card p { color: var(--text-secondary); font-size: 16px; line-height: 1.5; margin: 0 0 1.25rem; }
+.k2n-local-link {
+  color: var(--gold-text); margin-top: auto; padding-top: .8rem;
+  border-top: 1px solid var(--hairline); width: 100%; display: flex;
+  justify-content: space-between; align-items: center; gap: .5rem;
+  font-weight: 600; font-size: 15px;
+}
+.k2n-local-more { margin-top: 1.25rem; color: var(--text-secondary); font-size: 16px; }
+.k2n-local-more p { margin: 0; }
+.k2n-program-guide { margin-top: .65rem; color: var(--gold-text); text-decoration: underline; text-underline-offset: .2em; font-size: 15px; }
+@media (max-width: 950px) { .k2n-local-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 640px) {
+  .k2n-local-heading { grid-template-columns: minmax(0,1fr); gap: .75rem; }
+  .k2n-local-grid { grid-template-columns: minmax(0,1fr); gap: .75rem; }
+  .k2n-local-card { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .k2n-local-card { transition: none; } .k2n-local-card:hover { transform: none; } }
