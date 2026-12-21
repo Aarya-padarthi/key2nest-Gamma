@@ -689,6 +689,7 @@ test('licensing disclosures fit mobile and work without JavaScript', async () =>
   assert.equal(await p.locator('.licenses .record:visible').count(),17);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.equal(await text(p,'#license-pa .license-number'),'124402');
+  assert.ok(await p.locator('#license-az .az-branch').isVisible());
   await s.ctx.close();
 });
 
@@ -727,8 +728,9 @@ test('licensing directory: 17 states, search by name or code, permanently visibl
   const az = p.locator('#license-az');
   assert.ok(await az.locator('.record').isVisible());
   assert.match(await text(p, '#license-az .record'), /BK-2018389[\s\S]*2120 Prairie Dr, #903, Prosper, TX 75078/);
+  assert.deepEqual(await az.locator('.az-branch p').allInnerTexts(), ['BK-BR-2018390', '21610 W Hillcrest Blvd, Buckeye, AZ 85396']);
   const records = await p.$$eval('.licenses .record', rows => rows.map(row => ({
-    address: row.querySelector('.company-fields > div:last-child p').textContent,
+    address: row.querySelector('.company-fields > div:last-of-type p').textContent,
     regulator: row.lastElementChild.textContent.trim().replace(/\s+/g, ' '),
     name: row.lastElementChild.querySelector('a[href^="https://"]').textContent,
   })));
