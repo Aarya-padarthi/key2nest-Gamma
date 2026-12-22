@@ -144,6 +144,7 @@ PEOPLE = [
     },
     {
         "slug": "pradeep",
+        "show_card_bio": True,
         "license_state": "Florida",
         "name": "Pradeep Kodakandla",
         "first": "Pradeep", "last": "Kodakandla",
@@ -154,7 +155,7 @@ PEOPLE = [
         "phone": "+16098204162", "phone_display": "+1 (609) 820-4162",
         "email": "pkodakandla@key2nesthomeloans.com",
         "whatsapp": "16098204162",
-        "bio": "Pradeep Kodakandla is a Mortgage Loan Originator licensed in Florida. Contact Pradeep about buying a home or refinancing in Florida.",
+        "bio": "Pradeep Kodakandla is a Mortgage Loan Originator licensed in Florida. He helps buyers look beyond the listing price to understand what they’ll need at closing and what their monthly payment could look like once property taxes and homeowners insurance are included.\n\nFor homeowners considering a refinance, Pradeep walks through how long it could take for monthly savings to cover closing costs and how that timeline fits their plans.",
     },
     {
         "slug": "sreenatha",
@@ -327,6 +328,13 @@ def build_page(p, card_url):
 
 ''' if p.get('apply_enabled', True) else ''
 
+    card_bio = ""
+    if p.get("show_card_bio"):
+        card_bio = '    <section aria-label="About ' + esc(p["first"]) + '">\n'
+        for paragraph in p["bio"].split("\n\n"):
+            card_bio += f'      <p class="role">{esc(paragraph)}</p>\n'
+        card_bio += '    </section>\n\n'
+
     meta_desc = f"{esc(p['name'])} — {esc(p['title'])} at {esc(COMPANY['name'])}. NMLS #{p['nmls']}. Save contact, call, text, or email directly."
 
     return f'''<!doctype html>
@@ -421,7 +429,7 @@ def build_page(p, card_url):
       </span>
     </a>
 
-    <footer class="foot">
+{card_bio}    <footer class="foot">
       <p class="foot-org">{esc(COMPANY['name'])}</p>
       <p class="foot-lic">{esc(coverage)}</p>
       <p class="foot-nmls"><a href="{esc(COMPANY['nmls_url'])}" target="_blank" rel="noopener">Company NMLS&nbsp;#{COMPANY['nmls']}</a> · Equal Housing Lender</p>
