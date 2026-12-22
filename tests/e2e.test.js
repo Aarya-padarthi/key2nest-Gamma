@@ -10,7 +10,7 @@ test.before(async () => { ({ browser, BASE } = await start()); });
 test.after(async () => { await stop(browser); });
 
 const PAGES = ['/', '/team', '/careers', '/reviews', '/privacy', '/terms', '/accessibility', '/licensing-disclaimer'];
-const CARD_SLUGS = ['vivek', 'naveen', 'sreedhar', 'lakshmi', 'rj', 'sindhura', 'sridhar', 'imaad', 'sreenatha'];
+const CARD_SLUGS = ['vivek', 'naveen', 'sreedhar', 'lakshmi', 'rj', 'sindhura', 'sridhar', 'imaad', 'sreenatha', 'pradeep'];
 const ANCHORS = ['programs', 'states', 'calculator', 'process', 'testimonials', 'founders', 'faq', 'contact'];
 const num = (s) => parseFloat(String(s).replace(/[^\d.-]/g, ''));
 const text = (page, sel) => page.locator(sel).first().textContent().then((t) => t.trim());
@@ -583,7 +583,7 @@ test('careers application: role panel, résumé rules, success / duplicate / fai
 });
 
 // ---------------------------------------------------------------------------
-test('K2N-016: all nine officers — A→Z roster, contacts, NMLS links and verified Apply links', async () => {
+test('K2N-016: all ten officers — A→Z roster, contacts, NMLS links and verified Apply links', async () => {
   const s = await open(browser);
   const p = s.page;
   await p.goto(BASE + '/#founders', { waitUntil: 'load' });
@@ -596,8 +596,8 @@ test('K2N-016: all nine officers — A→Z roster, contacts, NMLS links and veri
 
   await p.goto(BASE + '/team', { waitUntil: 'load' });
   const roster = await p.evaluate(() => [...document.querySelectorAll('.member-card')].map((c) => c.dataset.slug));
-  // Sorted by last name: Boddu, Cheedhalla, Ghouri, Jandhyam, Jasti, Middhi, Purumandla, Sannidhi, Seelam.
-  assert.deepEqual(roster, ['vivek', 'naveen', 'imaad', 'rj', 'lakshmi', 'sreenatha', 'sindhura', 'sridhar', 'sreedhar'], 'roster is alphabetical by last name');
+  // Sorted by last name: Boddu, Cheedhalla, Ghouri, Jandhyam, Jasti, Kodakandla, Middhi, Purumandla, Sannidhi, Seelam.
+  assert.deepEqual(roster, ['vivek', 'naveen', 'imaad', 'rj', 'lakshmi', 'pradeep', 'sreenatha', 'sindhura', 'sridhar', 'sreedhar'], 'roster is alphabetical by last name');
   const seen = new Set();
   for (const slug of roster) {
     await p.locator(`.member-card[data-slug="${slug}"]`).click();
@@ -628,11 +628,18 @@ test('K2N-016: all nine officers — A→Z roster, contacts, NMLS links and veri
       assert.ok(await p.locator('#member-drawer a[href="mailto:middhis@key2nesthomeloans.com"]').isVisible());
       assert.equal(await apply.textContent(), 'Apply with Sreenatha');
     }
+    if (slug === 'pradeep') {
+      assert.equal(nmls, '2903483');
+      assert.match(await text(p, '[data-drawer-bio]'), /licensed in Florida/);
+      for (const href of ['https://wa.me/16098204162','tel:+16098204162','mailto:pkodakandla@key2nesthomeloans.com']) {
+        assert.ok(await p.locator('#member-drawer a[href="'+href+'"]').isVisible());
+      }
+    }
     seen.add(nmls);
     await p.keyboard.press('Escape');
     await p.waitForSelector('#member-drawer', { state: 'hidden' });
   }
-  assert.equal(seen.size, 9, 'nine distinct NMLS IDs');
+  assert.equal(seen.size, 10, 'ten distinct NMLS IDs');
   await s.ctx.close();
 });
 
@@ -686,23 +693,26 @@ test('licensing disclosures fit mobile and work without JavaScript', async () =>
   const s = await open(browser, {js:false,viewport:{width:360,height:740}});
   const p = s.page;
   await p.goto(BASE + '/licensing-disclaimer');
-  assert.equal(await p.locator('.licenses .record:visible').count(),17);
+  assert.equal(await p.locator('.licenses .record:visible').count(),18);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.equal(await text(p,'#license-pa .license-number'),'124402');
+  assert.equal(await text(p,'#license-ky .license-number'),'MB958232');
   assert.ok(await p.locator('#license-az .az-branch').isVisible());
   await s.ctx.close();
 });
 
-test('licensing directory: 17 states, search by name or code, permanently visible disclosures', async () => {
+test('licensing directory: 18 states, search by name or code, permanently visible disclosures', async () => {
   const s = await open(browser);
   const p = s.page;
   await p.goto(BASE + '/licensing-disclaimer', { waitUntil: 'load' });
   const visible = () => p.$$eval('.licenses article', (ds) => ds.filter((d) => !d.hidden).map((d) => d.dataset.state));
   const status = () => text(p, '#lookup output');
   assert.ok(await p.locator('#lookup').isVisible(), 'search is offered when JavaScript runs');
-  assert.equal((await visible()).length, 17); assert.equal(await status(), '17 states');
+  assert.equal((await visible()).length, 18); assert.equal(await status(), '18 states');
   assert.ok((await visible()).includes('IL'), 'Illinois is listed');
   assert.equal(await p.locator('label[for="state-search"]').count(), 1, 'search field is labelled');
+  await p.fill('#state-search', 'ky');
+  assert.deepEqual(await visible(), ['KY']);
   await p.fill('#state-search', 'tx');
   assert.deepEqual(await visible(), ['TX'], 'exact code'); assert.equal(await status(), '1 state');
   await p.fill('#state-search', 'in');
@@ -714,9 +724,9 @@ test('licensing directory: 17 states, search by name or code, permanently visibl
   await p.fill('#state-search', 'zz');
   assert.deepEqual(await visible(), []); assert.match(await status(), /No match/);
   await p.fill('#state-search', '');
-  assert.equal((await visible()).length, 17, 'clearing the search restores every state');
+  assert.equal((await visible()).length, 18, 'clearing the search restores every state');
   assert.equal(await p.locator('.licenses details, .licenses summary').count(), 0);
-  assert.equal(await p.locator('.licenses .record:visible').count(), 17);
+  assert.equal(await p.locator('.licenses .record:visible').count(), 18);
   await p.fill('#state-search','pa');
   assert.deepEqual(await visible(), ['PA']);
   assert.equal(await text(p,'#license-pa .license-number'),'124402');
@@ -734,7 +744,7 @@ test('licensing directory: 17 states, search by name or code, permanently visibl
     regulator: row.lastElementChild.textContent.trim().replace(/\s+/g, ' '),
     name: row.lastElementChild.querySelector('a[href^="https://"]').textContent,
   })));
-  assert.equal(records.length, 17);
+  assert.equal(records.length, 18);
   for (const row of records) {
     assert.equal(row.address, '2120 Prairie Dr, #903, Prosper, TX 75078');
     assert.equal(row.regulator, 'Regulator ' + row.name);
@@ -750,11 +760,13 @@ test('homepage interactions: FAQ, testimonial drawer, founder profile, states ma
   const faqs = p.locator('#faq details.faq-item');
   assert.equal(await faqs.count(), 6);
   for (let i = 0; i < 6; i++) { await faqs.nth(i).locator('summary').click(); assert.ok(await faqs.nth(i).evaluate((d) => d.open)); }
-  assert.match(await faqs.first().textContent(), /seventeen states/);
-  assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '17');
+  assert.match(await faqs.first().textContent(), /eighteen states/);
+  assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '18');
   assert.deepEqual(await p.locator('.states-legend-item').allTextContents(), ['Licensed']);
   assert.equal(await p.locator('.states-legend-swatch.is-on').count(), 1);
-  assert.equal(await p.locator('#states .state-shape.is-licensed').count(),17);
+  assert.equal(await p.locator('#states .state-shape.is-licensed').count(),18);
+  assert.equal(await p.locator('#states .state-shape.is-licensed[data-state="KY"]').count(),1);
+  assert.equal(await p.locator('.states-chip abbr[title="Kentucky"]').count(),1);
   assert.equal(await p.locator('.states-chip abbr[title="Pennsylvania"]').count(),1);
   assert.ok(await p.locator('#states svg path, #states svg g').count() > 20, 'state map drawn');
   await p.locator('.testimonial-card').first().click();

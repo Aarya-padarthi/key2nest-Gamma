@@ -241,12 +241,12 @@ test('team roster: each member has a unique NMLS ID and a contact card', () => {
   [...new Set(homeIds)].forEach((id) => assert.ok(nmls.includes(id), `homepage NMLS ${id} is on the team roster`));
 });
 
-test('team roster, structured data, cards, vCards and short links agree for all nine officers', () => {
+test('team roster, structured data, cards, vCards and short links agree for all ten officers', () => {
   const html = read('team.html');
   const block = html.slice(html.indexOf('const members = ['), html.indexOf('// Sort A→Z'));
   const slugs = [...block.matchAll(/slug: '([^']+)'/g)].map((m) => m[1]);
   const nmls = [...block.matchAll(/nmls: '(\d+)'/g)].map((m) => m[1]);
-  assert.equal(slugs.length, 9, 'nine officers on the team page');
+  assert.equal(slugs.length, 10, 'ten officers on the team page');
   assert.ok(!/applyEnabled:\s*false/.test(block), 'every officer has a confirmed Apply destination');
   const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(ld.employee.map((e) => e.identifier.replace('NMLS #', '')).sort(), [...nmls].sort(), 'JSON-LD lists the same officers');
@@ -284,6 +284,7 @@ test('state disclosures match the licensed footprint and corporate address', () 
     IL: "MB.6850401",
     IN: "2819804",
     KS: "MC.0027797",
+    KY: "MB958232", // Kentucky NMLS approval, December 22, 2026
     NJ: null,
     OK: "MB018486",
     PA: "124402",
@@ -295,6 +296,10 @@ test('state disclosures match the licensed footprint and corporate address', () 
     assert.ok(Object.hasOwn(expected, code));
     const number = expected[code];
     const display = number || 'No separate number listed in NMLS.';
+    if (code === 'KY') {
+      assert.ok(record.includes('Kentucky Mortgage Broker License'));
+      assert.ok(record.includes('Kentucky Department of Financial Institutions'));
+    }
     assert.ok(record.includes('<p class="license-number">' + display + '</p>'), code);
     assert.ok(record.includes('<p>Key2Nest Home Loans LLC</p>'));
     assert.ok(record.includes('<b>' + NAMES[code] + '</b>'));

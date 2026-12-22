@@ -31,7 +31,6 @@ import json
 import re
 from pathlib import Path
 
-import segno
 
 ROOT = Path(__file__).resolve().parent
 
@@ -71,7 +70,7 @@ COMPANY = {
     "name": "Key2Nest Home Loans LLC",
     "nmls": "2819804",
     "nmls_url": "https://www.nmlsconsumeraccess.org/EntityDetails.aspx/COMPANY/2819804",
-    "states": "Licensed in Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Florida, Georgia, Illinois, Indiana, Kansas, New Jersey, Oklahoma, Pennsylvania, South Carolina, Tennessee & Texas",
+    "states": "Licensed in Alabama, Arizona, Arkansas, California, Colorado, Connecticut, Florida, Georgia, Illinois, Indiana, Kansas, Kentucky, New Jersey, Oklahoma, Pennsylvania, South Carolina, Tennessee & Texas",
     "apply_url": "https://key2nesthomeloans.com/#contact",
     "site_url": "https://key2nesthomeloans.com",
 }
@@ -142,6 +141,20 @@ PEOPLE = [
         "email": "rj@key2nesthomeloans.com",
         "whatsapp": "15085728811",
         "bio": "Extensive experience across all mortgage types, having closed millions in loans — bringing seasoned execution and broad lender knowledge to every file.",
+    },
+    {
+        "slug": "pradeep",
+        "license_state": "Florida",
+        "name": "Pradeep Kodakandla",
+        "first": "Pradeep", "last": "Kodakandla",
+        "apply_name": "Pradeep",
+        "title": "Mortgage Loan Originator",
+        "nmls": "2903483",
+        "photo": "Pradeep.webp",
+        "phone": "+16098204162", "phone_display": "+1 (609) 820-4162",
+        "email": "pkodakandla@key2nesthomeloans.com",
+        "whatsapp": "16098204162",
+        "bio": "Pradeep Kodakandla is a Mortgage Loan Originator licensed in Florida. Contact Pradeep about buying a home or refinancing in Florida.",
     },
     {
         "slug": "sreenatha",
@@ -228,6 +241,7 @@ def build_vcard(p, card_url):
             photo_line += "\r\n " + c
         photo_line += "\r\n"
 
+    individual = " · Licensed in " + p["license_state"] if p.get("license_state") else ""
     lines = [
         "BEGIN:VCARD",
         "VERSION:3.0",
@@ -238,7 +252,7 @@ def build_vcard(p, card_url):
         f"TEL;TYPE=CELL,VOICE:{p['phone']}",
         f"EMAIL;TYPE=WORK,INTERNET:{p['email']}",
         f"URL:{card_url}",
-        f"NOTE:NMLS #{p['nmls']} · {COMPANY['name']} NMLS #{COMPANY['nmls']} · {COMPANY['states']}",
+        f"NOTE:NMLS #{p['nmls']}{individual} · {COMPANY['name']} NMLS #{COMPANY['nmls']} · {COMPANY['states']}",
     ]
     body = "\r\n".join(lines) + "\r\n"
     if photo_line:
@@ -298,6 +312,11 @@ def build_page(p, card_url):
         eyebrow, role = [s.strip() for s in p["title"].split(" / ", 1)]
     else:
         eyebrow, role = "", p["title"]
+    if p.get("license_state"):
+        role += " · Licensed in " + p["license_state"]
+    coverage = COMPANY['states']
+    if p.get('license_state'):
+        coverage = "Key2Nest is " + coverage.replace("Licensed in", "licensed in", 1)
     contact_rows = build_contact_rows(p)
     apply_link = f'''    <a class="apply apply-primary" href="https://key2nesthomeloans.my1003app.com/{p['nmls']}/register" target="_blank" rel="noopener" data-mlo="{esc(p['slug'])}">
       <span class="apply-tx">Apply with {esc(p['apply_name'])}</span>
@@ -404,10 +423,11 @@ def build_page(p, card_url):
 
     <footer class="foot">
       <p class="foot-org">{esc(COMPANY['name'])}</p>
-      <p class="foot-lic">{esc(COMPANY['states'])}</p>
+      <p class="foot-lic">{esc(coverage)}</p>
       <p class="foot-nmls"><a href="{esc(COMPANY['nmls_url'])}" target="_blank" rel="noopener">Company NMLS&nbsp;#{COMPANY['nmls']}</a> · Equal Housing Lender</p>
     </footer>
   </main>
+  <script src="/track.js?v=rev78" defer></script>
 </body>
 </html>
 '''
@@ -417,6 +437,7 @@ def build_page(p, card_url):
 # Runner
 # --------------------------------------------------------------------------
 def main():
+    import segno
     global BASE_URL
     ap = argparse.ArgumentParser(description="Generate Key2Nest digital business cards.")
     ap.add_argument("--base-url", help="Host the QR codes / canonical links point to.")
