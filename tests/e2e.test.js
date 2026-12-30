@@ -693,7 +693,7 @@ test('licensing disclosures fit mobile and work without JavaScript', async () =>
   const s = await open(browser, {js:false,viewport:{width:360,height:740}});
   const p = s.page;
   await p.goto(BASE + '/licensing-disclaimer');
-  assert.equal(await p.locator('.licenses .record:visible').count(),18);
+  assert.equal(await p.locator('.licenses .record:visible').count(),19);
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.equal(await text(p,'#license-pa .license-number'),'124402');
   assert.equal(await text(p,'#license-ky .license-number'),'MB958232');
@@ -701,14 +701,14 @@ test('licensing disclosures fit mobile and work without JavaScript', async () =>
   await s.ctx.close();
 });
 
-test('licensing directory: 18 states, search by name or code, permanently visible disclosures', async () => {
+test('licensing directory: 19 states, search by name or code, permanently visible disclosures', async () => {
   const s = await open(browser);
   const p = s.page;
   await p.goto(BASE + '/licensing-disclaimer', { waitUntil: 'load' });
   const visible = () => p.$$eval('.licenses article', (ds) => ds.filter((d) => !d.hidden).map((d) => d.dataset.state));
   const status = () => text(p, '#lookup output');
   assert.ok(await p.locator('#lookup').isVisible(), 'search is offered when JavaScript runs');
-  assert.equal((await visible()).length, 18); assert.equal(await status(), '18 states');
+  assert.equal((await visible()).length, 19); assert.equal(await status(), '19 states');
   assert.ok((await visible()).includes('IL'), 'Illinois is listed');
   assert.equal(await p.locator('label[for="state-search"]').count(), 1, 'search field is labelled');
   await p.fill('#state-search', 'ky');
@@ -724,9 +724,9 @@ test('licensing directory: 18 states, search by name or code, permanently visibl
   await p.fill('#state-search', 'zz');
   assert.deepEqual(await visible(), []); assert.match(await status(), /No match/);
   await p.fill('#state-search', '');
-  assert.equal((await visible()).length, 18, 'clearing the search restores every state');
+  assert.equal((await visible()).length, 19, 'clearing the search restores every state');
   assert.equal(await p.locator('.licenses details, .licenses summary').count(), 0);
-  assert.equal(await p.locator('.licenses .record:visible').count(), 18);
+  assert.equal(await p.locator('.licenses .record:visible').count(), 19);
   await p.fill('#state-search','pa');
   assert.deepEqual(await visible(), ['PA']);
   assert.equal(await text(p,'#license-pa .license-number'),'124402');
@@ -744,7 +744,7 @@ test('licensing directory: 18 states, search by name or code, permanently visibl
     regulator: row.lastElementChild.textContent.trim().replace(/\s+/g, ' '),
     name: row.lastElementChild.querySelector('a[href^="https://"]').textContent,
   })));
-  assert.equal(records.length, 18);
+  assert.equal(records.length, 19);
   for (const row of records) {
     assert.equal(row.address, '2120 Prairie Dr, #903, Prosper, TX 75078');
     assert.equal(row.regulator, 'Regulator ' + row.name);
@@ -760,11 +760,11 @@ test('homepage interactions: FAQ, testimonial drawer, founder profile, states ma
   const faqs = p.locator('#faq details.faq-item');
   assert.equal(await faqs.count(), 6);
   for (let i = 0; i < 6; i++) { await faqs.nth(i).locator('summary').click(); assert.ok(await faqs.nth(i).evaluate((d) => d.open)); }
-  assert.match(await faqs.first().textContent(), /eighteen states/);
-  assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '18');
+  assert.match(await faqs.first().textContent(), /nineteen states/);
+  assert.equal(await p.locator('[data-k2n-states="count"]').first().textContent(), '19');
   assert.deepEqual(await p.locator('.states-legend-item').allTextContents(), ['Licensed']);
   assert.equal(await p.locator('.states-legend-swatch.is-on').count(), 1);
-  assert.equal(await p.locator('#states .state-shape.is-licensed').count(),18);
+  assert.equal(await p.locator('#states .state-shape.is-licensed').count(),19);
   assert.equal(await p.locator('#states .state-shape.is-licensed[data-state="KY"]').count(),1);
   assert.equal(await p.locator('.states-chip abbr[title="Kentucky"]').count(),1);
   assert.equal(await p.locator('.states-chip abbr[title="Pennsylvania"]').count(),1);
