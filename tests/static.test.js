@@ -285,6 +285,7 @@ test('state disclosures match the licensed footprint and corporate address', () 
     IN: "2819804",
     KS: "MC.0027797",
     KY: "MB958232", // Kentucky NMLS approval, December 22, 2026
+    MD: "2819804",  // Maryland Mortgage Lender License, December 28, 2026
     NJ: null,
     OK: "MB018486",
     PA: "124402",
