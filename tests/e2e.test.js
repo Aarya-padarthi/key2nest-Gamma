@@ -621,10 +621,10 @@ test('K2N-016: all ten officers — A→Z roster, contacts, NMLS links and verif
       assert.equal(nmls, '2798284');
       assert.equal(await p.locator('[data-drawer-bio] p:visible').count(), 2);
       assert.match(await text(p, '[data-drawer-bio]'), /known as Sree/);
-      assert.ok(await p.locator('#member-drawer a[href="https://wa.me/19195253085"]').isVisible());
+      assert.ok(await p.locator('#member-drawer a[href="https://wa.me/19728379601"]').isVisible());
       assert.match(await text(p, '#member-drawer'), /Sreenatha Reddy Middhi[\s\S]*Mortgage Loan Originator/);
-      assert.ok(await p.locator('#member-drawer a[href="tel:+19195253085"]').isVisible());
-      assert.match(await text(p, '#member-drawer a[href="tel:+19195253085"]'), /\+1 \(919\) 525-3085/);
+      assert.ok(await p.locator('#member-drawer a[href="tel:+19728379601"]').isVisible());
+      assert.match(await text(p, '#member-drawer a[href="tel:+19728379601"]'), /\+1 \(919\) 525-3085/);
       assert.ok(await p.locator('#member-drawer a[href="mailto:middhis@key2nesthomeloans.com"]').isVisible());
       assert.equal(await apply.textContent(), 'Apply with Sreenatha');
     }
@@ -659,7 +659,7 @@ test('digital business cards: every officer — contacts, vCard download, QR cod
     assert.equal(await p.locator('a[href^="mailto:"]').first().getAttribute('href'), 'mailto:' + ld.email, `${slug}: email`);
     assert.ok(await p.locator('img').first().evaluate((i) => i.complete && i.naturalWidth > 0), `${slug}: portrait loads`);
     if (slug === 'sreenatha') {
-      assert.ok(await p.locator('a[href="https://wa.me/19195253085"]').isVisible());
+      assert.ok(await p.locator('a[href="https://wa.me/19728379601"]').isVisible());
     }
     const vcfHref = await p.locator('a.save').getAttribute('href');
     assert.equal(vcfHref, `/cards/vcards/${slug}.vcf`);
