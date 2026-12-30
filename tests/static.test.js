@@ -263,8 +263,8 @@ test('team roster, structured data, cards, vCards and short links agree for all 
     ['svg', 'png'].forEach((ext) => assert.ok(fs.existsSync(path.join(ROOT, 'cards', 'qr', `${slug}.${ext}`)), `${slug}: QR ${ext}`));
   });
   const m = block.slice(block.indexOf("slug: 'sreenatha'"));
-  ["displayName: 'Sreenatha Reddy Middhi'", "title: 'Mortgage Loan Originator'", "nmls: '2798284'", "phone: '+19195253085'",
-    "phoneDisplay: '+1 (919) 525-3085'", "email: 'middhis@key2nesthomeloans.com'"].forEach((f) => assert.ok(m.slice(0, m.indexOf('}')).includes(f), f));
+  ["displayName: 'Sreenatha Reddy Middhi'", "title: 'Mortgage Loan Originator'", "nmls: '2798284'", "phone: '+19728379601'",
+    "phoneDisplay: '+1 (972) 837-9601'", "email: 'middhis@key2nesthomeloans.com'"].forEach((f) => assert.ok(m.slice(0, m.indexOf('}')).includes(f), f));
 });
 
 test('state disclosures match the licensed footprint and corporate address', () => {
